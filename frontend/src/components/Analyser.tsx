@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { analyse, loadImage, warmUp, TYPES, type Analysis, type ColourStats } from '../lib/slide'
 import SlideView, { NotASlide } from './SlideView'
+import HeroLens from './HeroLens'
 
 export interface Sample { file: string; type: number; mag: number; patient: string }
 
@@ -64,6 +65,7 @@ export default function Analyser() {
     return () => window.removeEventListener('paste', onPaste)
   }, [ask])
 
+  const featured = samples.find(s => TYPES[s.type].name === 'Ductal carcinoma') ?? samples[0]
   const busy = state.kind === 'working'
   const hasResult = state.kind === 'done' || state.kind === 'working'
 
@@ -81,6 +83,13 @@ export default function Analyser() {
         </p>
       </div>
 
+      {featured && (
+        <HeroLens sample={featured} stats={stats} onOpen={() => {
+          run(`/samples/${featured.file}`, `${TYPES[featured.type].name}, ${featured.mag}×`)
+          resultRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+        }} />
+      )}
+
       <div
         className={`glass${over ? ' over' : ''}${busy ? ' busy' : ''}`}
         onDragOver={e => { e.preventDefault(); setOver(true) }}
@@ -97,6 +106,10 @@ export default function Analyser() {
         </button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/tiff" hidden onChange={e => { pick(e.target.files); e.target.value = '' }} />
       </div>
+      <p className="an-status" aria-live="polite">
+        {modelReady === 'loading' && 'Loading the model (about 10 MB, once)…'}
+        {modelReady === 'failed' && 'The model did not load. Reload the page to try again.'}
+      </p>
 
       {samples.length > 0 && (
         <div className="tray">
@@ -115,10 +128,7 @@ export default function Analyser() {
         </div>
       )}
 
-      <p className="an-status" aria-live="polite">
-        {modelReady === 'loading' && 'Loading the model (about 10 MB, once)…'}
-        {modelReady === 'failed' && 'The model did not load. Reload the page to try again.'}
-      </p>
+
 
       {state.kind === 'error' && <p className="an-error" role="alert">{state.message}</p>}
 

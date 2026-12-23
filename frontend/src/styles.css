@@ -2,7 +2,7 @@
 :root {
   --slide: #F6F5FA; --glass: #FFFFFF; --ink: #24183F; --muted: #5E5674; --rule: #DAD5E5;
   --hema: #4F3D91; --hema-soft: #E4DEF4; --eosin: #B8336C; --eosin-soft: #F6DCE7;
-  --font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--slide); color: var(--ink); font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
@@ -149,7 +149,9 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- Analyser: the hero is the tool ---------- */
-.analyser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: 'copy glass' 'copy tray' 'status status' 'error error' 'result result'; column-gap: 56px; row-gap: 14px; padding: 36px 0 48px; }
+.analyser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'copy lens' 'glass tray' 'status tray' 'error error' 'result result'; column-gap: 56px; row-gap: 14px; padding: 36px 0 48px; }
+.analyser > .glass { margin-top: 28px; }
+.analyser > .tray { margin-top: 28px; align-self: start; }
 .an-copy { grid-area: copy; align-self: center; }
 .an-copy h1 { font-size: clamp(38px, 5vw, 62px); line-height: 1.03; letter-spacing: -0.025em; margin: 0 0 20px; max-width: 14ch; }
 .an-copy p { font-size: 19px; color: var(--muted); max-width: 44ch; margin: 0; }
@@ -244,7 +246,8 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
 .credit { font-size: 14px; }
 
 @media (max-width: 900px) {
-  .analyser { grid-template-columns: 1fr; grid-template-areas: 'copy' 'glass' 'tray' 'status' 'error' 'result'; padding-top: 16px; }
+  .analyser { grid-template-columns: 1fr; grid-template-areas: 'copy' 'lens' 'glass' 'status' 'tray' 'error' 'result'; padding-top: 16px; }
+  .analyser > .glass, .analyser > .tray { margin-top: 8px; }
   .glass { min-height: 190px; grid-template-columns: 52px 1fr; }
   .tray ul { grid-template-columns: repeat(2, 1fr); }
   .view { grid-template-columns: 1fr; gap: 24px; }
@@ -280,3 +283,43 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
 @media (max-width: 560px) { .ask { grid-template-columns: 1fr; } .ask img { max-height: 200px; object-fit: cover; } }
 
 @media (max-width: 520px) { .top nav .gh-text { display: none; } .mark { font-size: 18px; gap: 7px; } .mark img { width: 24px; height: 24px; } }
+
+/* Data reads in fixed-width digits, with the slashed zero where columns must not be misread. */
+table, .rc-figs, .conf, .split-ends, .tray small { font-variant-numeric: tabular-nums; }
+table td, .conf td { font-feature-settings: "tnum" 1, "zero" 1; }
+
+/* Hero eyepiece: a held-out slide and the model's real reading of it. */
+.lens { grid-area: lens; margin: 0; align-self: center; justify-self: center; display: grid; gap: 18px; justify-items: center; }
+.lens-eye { position: relative; width: min(100%, 420px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #2A2140;
+  box-shadow: 0 0 0 10px var(--hema), 0 0 0 11px #3A2C6E, 0 30px 60px -30px rgba(60, 40, 110, .6); }
+.lens-eye img, .lens-eye canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lens-eye canvas { opacity: 0; transition: opacity 1.4s ease .2s; }
+.lens-eye canvas.on { opacity: .85; }
+.lens figcaption { max-width: 40ch; text-align: center; }
+.lens-what { margin: 0 0 4px; font-size: 15px; color: var(--muted); }
+.lens-read { margin: 0; font-size: 17px; color: var(--ink); min-height: 1.5em; }
+.lens-read .m { color: var(--eosin); } .lens-read .b { color: var(--hema); }
+.lens-open { all: unset; margin-top: 10px; cursor: pointer; color: var(--hema); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.lens-open:focus-visible { outline: 3px solid var(--hema); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .lens-eye canvas { transition: none; } }
+
+/* Patient strip */
+.strip { margin: 28px 0 8px; }
+.strip svg { width: 100%; max-width: 760px; display: block; overflow: visible; }
+.strip .axis { stroke: var(--rule); stroke-width: 1.5; }
+.strip .cut { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.strip circle.b { fill: var(--hema); }
+.strip circle.m { fill: var(--eosin); }
+.strip circle { stroke: #fff; stroke-width: 2; }
+.strip .lab { font-size: 13px; fill: var(--muted); font-family: var(--font); }
+.strip .lab.mid { text-anchor: middle; } .strip .lab.end { text-anchor: end; }
+.strip figcaption { margin-top: 10px; font-size: 15px; color: var(--muted); }
+.strip .key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px -1px 0; }
+.strip .key.b { background: var(--hema); } .strip .key.m { background: var(--eosin); margin-left: 12px; }
+.strip .key.b:first-child { margin-left: 0; }
+.rep-images { font-size: 18px; max-width: 62ch; margin: 22px 0 36px; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .lens-eye { width: min(100%, 250px); box-shadow: 0 0 0 7px var(--hema), 0 0 0 8px #3A2C6E, 0 20px 40px -24px rgba(60, 40, 110, .6); }
+  .lens { gap: 14px; margin-top: 8px; }
+}

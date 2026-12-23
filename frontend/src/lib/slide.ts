@@ -116,7 +116,15 @@ function stain(ctx: CanvasRenderingContext2D, w: number, h: number, stats: Colou
   return z
 }
 
-export async function analyse(img: HTMLImageElement, stats: ColourStats): Promise<Analysis> {
+// One inference at a time: onnxruntime-web refuses overlapping runs on a session.
+let queue: Promise<unknown> = Promise.resolve()
+export function analyse(...args: Parameters<typeof analyseNow>): Promise<Analysis> {
+  const next = queue.then(() => analyseNow(...args))
+  queue = next.catch(() => {})
+  return next
+}
+
+async function analyseNow(img: HTMLImageElement, stats: ColourStats): Promise<Analysis> {
   const t0 = performance.now()
   const sess = await warmUp()
   const ort = ortModule!

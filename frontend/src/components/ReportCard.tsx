@@ -13,9 +13,50 @@ interface Report { split_counts: Record<string, { images: number; patients: numb
 
 const p = (v: number) => `${(v * 100).toFixed(1)}%`
 
+interface Patient { id: string; type: number; images: number; prob_malignant: number; predicted_type: number; binary_correct: boolean }
+
+/** One dot per held-out patient, placed by how malignant the model found their slides on average. */
+function PatientStrip({ patients }: { patients: Patient[] }) {
+  const W = 680, PAD = 24, R = 9, BASE = 70
+  const x = (v: number) => PAD + v * (W - 2 * PAD)
+  // Stack dots upward where they would overlap, nearest the axis first.
+  const placed: { pt: Patient; cx: number; cy: number }[] = []
+  for (const pt of [...patients].sort((a, b) => a.prob_malignant - b.prob_malignant)) {
+    const cx = x(pt.prob_malignant)
+    let lane = 0
+    while (placed.some(d => Math.abs(d.cx - cx) < 2 * R + 1.5 && d.cy === BASE - lane * (2 * R + 2))) lane++
+    placed.push({ pt, cx, cy: BASE - lane * (2 * R + 2) })
+  }
+  const top = Math.min(...placed.map(d => d.cy)) - R - 6
+  return (
+    <figure className="strip">
+      <svg viewBox={`0 ${top} ${W} ${BASE + 44 - top}`} role="img"
+        aria-label={`${patients.filter(d => d.binary_correct).length} of ${patients.length} test patients fall on the correct side of the 50% line.`}>
+        <line x1={x(0)} x2={x(1)} y1={BASE + R + 6} y2={BASE + R + 6} className="axis" />
+        <line x1={x(0.5)} x2={x(0.5)} y1={top + 4} y2={BASE + R + 12} className="cut" />
+        {placed.map(({ pt, cx, cy }) => (
+          <circle key={pt.id} cx={cx} cy={cy} r={R} className={pt.type >= 4 ? 'm' : 'b'}>
+            <title>{`${TYPES[pt.type].name}, ${pt.images} images: read ${Math.round(pt.prob_malignant * 100)}% malignant on average`}</title>
+          </circle>
+        ))}
+        <text x={x(0)} y={BASE + 36} className="lab">0% malignant</text>
+        <text x={x(0.5)} y={BASE + 36} className="lab mid">50%</text>
+        <text x={x(1)} y={BASE + 36} className="lab end">100%</text>
+      </svg>
+      <figcaption>
+        <span className="key b" /> truly benign <span className="key m" /> truly malignant. Each dot is one patient; the line is the cut-off.
+      </figcaption>
+    </figure>
+  )
+}
+
 export default function ReportCard() {
   const [r, setR] = useState<Report | null>(null)
-  useEffect(() => { fetch('/model/report.json').then(x => x.json()).then(setR).catch(() => setR(null)) }, [])
+  const [patients, setPatients] = useState<Patient[]>([])
+  useEffect(() => {
+    fetch('/model/report.json').then(x => x.json()).then(setR).catch(() => setR(null))
+    fetch('/model/patients.json').then(x => x.json()).then(setPatients).catch(() => setPatients([]))
+  }, [])
   if (!r) return null
   const t = r.test
   const short = ['Aden.', 'Fibro.', 'Phyll.', 'Tub.', 'Ductal', 'Lobular', 'Mucin.', 'Papill.']
@@ -29,12 +70,12 @@ export default function ReportCard() {
         inflates scores.
       </p>
 
-      <dl className="rep-figures">
-        <div><dt>Benign or malignant, per image</dt><dd>{p(t.binary_accuracy)}</dd></div>
-        <div><dt>Malignant slides caught</dt><dd>{p(t.sensitivity)}</dd></div>
-        <div><dt>Benign slides cleared</dt><dd>{p(t.specificity)}</dd></div>
-        <div><dt>Exact tumour type, per image</dt><dd>{p(t.type_accuracy)}</dd></div>
-      </dl>
+      {patients.length > 0 && <PatientStrip patients={patients} />}
+
+      <p className="rep-images">
+        Image by image, it is right about benign or malignant {p(t.binary_accuracy)} of the time: it catches {p(t.sensitivity)} of
+        malignant images and clears {p(t.specificity)} of benign ones. Naming the exact tumour type is harder, at {p(t.type_accuracy)}.
+      </p>
 
       <div className="rep-grid">
         <figure className="confusion">
