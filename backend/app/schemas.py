@@ -44,12 +44,14 @@ class SlideType(BaseModel):
 
 
 class SlideResponse(BaseModel):
-    diagnosis: str
-    prob_malignant: float
-    confidence: float
-    top_type: str
-    types: list[SlideType]
-    regions_agreeing: int = Field(..., description="How many of the five crops agree with the verdict")
-    stain_score: float = Field(..., description="Distance of the image colours from the training slides; large means not an H&E slide")
-    looks_like_slide: bool
+    looks_like_slide: bool = Field(..., description="False means the image is not a microscope slide and no verdict is given")
+    stain_score: float
+    guard_score: float = Field(..., description="Probability that the image is not a microscope slide")
+    message: str | None = None
+    diagnosis: str | None = None
+    prob_malignant: float | None = None
+    confidence: float | None = None
+    top_type: str | None = None
+    types: list[SlideType] | None = None
+    regions_agreeing: int | None = Field(None, description="How many of the five crops agree with the verdict")
     heatmap_png: str | None = None

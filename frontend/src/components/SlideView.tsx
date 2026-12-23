@@ -28,10 +28,10 @@ export default function SlideView({ src, result, name }: { src: string; result: 
       <figure className="view-img">
         <div className="frame" style={result ? { aspectRatio: `${result.width} / ${result.height}` } : undefined}>
           <img src={src} alt={`Slide being analysed: ${name}`} />
-          <canvas ref={heatRef} className="heat" style={{ opacity: showHeat && result ? opacity : 0 }} aria-hidden="true" />
+          <canvas ref={heatRef} className="heat" style={{ opacity: showHeat && result?.looksLikeSlide ? opacity : 0 }} aria-hidden="true" />
           {!result && <span className="scanline" aria-hidden="true" />}
         </div>
-        {result && (
+        {result?.looksLikeSlide && (
           <figcaption className="heat-ctl">
             <label className="switch">
               <input type="checkbox" checked={showHeat} onChange={e => setShowHeat(e.target.checked)} />
@@ -46,14 +46,10 @@ export default function SlideView({ src, result, name }: { src: string; result: 
       <div className="view-read">
         {!result ? (
           <p className="reading">Reading five regions of the slide…</p>
+        ) : !result.looksLikeSlide ? (
+          <NotASlide />
         ) : (
           <>
-            {!result.looksLikeSlide && (
-              <p className="notice" role="note">
-                These colours do not look like an H&amp;E stained slide. The model only knows breast tissue photographed
-                through a microscope, so treat this result as meaningless for other pictures.
-              </p>
-            )}
             <p className="v-lede">The model reads this tissue as</p>
             <p className={`v-call ${malignant ? 'm' : 'b'}`}>{malignant ? 'malignant' : 'benign'}</p>
             <p className="v-sub">
@@ -93,6 +89,25 @@ export default function SlideView({ src, result, name }: { src: string; result: 
           </>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Shown instead of any verdict when the picture is not a microscope slide. */
+export function NotASlide({ title = 'This is not a microscope slide, so there is no result.' }: { title?: string }) {
+  return (
+    <div className="blocked" role="alert">
+      <p className="b-title">{title}</p>
+      <p>
+        This tool only reads images of biopsy tissue taken through a lab microscope, the pink and purple pictures a
+        pathologist looks at. A photo of the breast or skin cannot show whether there is cancer, to this tool or to anyone.
+      </p>
+      <p className="b-head">If you have noticed a change</p>
+      <ul>
+        <li>A new lump, thickening, dimpled skin, nipple changes or discharge are worth checking.</li>
+        <li>Most lumps are not cancer, but only a doctor can tell, usually with an exam, a scan or a biopsy.</li>
+        <li>Book an appointment with a doctor or a breast clinic. It is quick, and early checks matter.</li>
+      </ul>
     </div>
   )
 }

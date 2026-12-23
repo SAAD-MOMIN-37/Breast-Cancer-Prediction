@@ -32,6 +32,7 @@ class BadImage(ValueError):
 class SlideModel:
     session: ort.InferenceSession
     colour: dict
+    guard: dict
 
     @classmethod
     def load(cls, folder: Path) -> "SlideModel":
@@ -39,7 +40,17 @@ class SlideModel:
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         session = ort.InferenceSession(str(folder / "model.onnx"), opts, providers=["CPUExecutionProvider"])
         colour = json.loads((folder / "colour_stats.json").read_text())
-        return cls(session, colour)
+        meta = json.loads((folder / "guard.json").read_text())
+        flat = np.fromfile(folder / "guard.bin", dtype="<f4")
+        d = meta["dim"]
+        guard = {**meta, "mu": flat[:d], "sd": flat[d:2 * d], "w": flat[2 * d:3 * d]}
+        return cls(session, colour, guard)
+
+    def _guard_score(self, feat: np.ndarray) -> float:
+        """Probability that the image is not a microscope slide (same formula as training/guard.py and the website)."""
+        g = self.guard
+        z = float(((feat.astype(np.float64) - g["mu"]) / g["sd"]) @ g["w"] + g["bias"])
+        return 1 / (1 + np.exp(-z))
 
     @staticmethod
     def read(data: bytes) -> Image.Image:
@@ -64,7 +75,15 @@ class SlideModel:
         a = np.asarray(img.resize((w, h), Image.BILINEAR), dtype=np.float32) / 255
         boxes = [((w - SIZE) // 2, (h - SIZE) // 2), (0, 0), (w - SIZE, 0), (0, h - SIZE), (w - SIZE, h - SIZE)]
         x = np.stack([((a[y:y + SIZE, x0:x0 + SIZE] - MEAN) / STD).transpose(2, 0, 1) for x0, y in boxes]).astype(np.float32)
-        probs, cam = self.session.run(None, {"input": x})
+        probs, cam, feat = self.session.run(None, {"input": x})
+        guard_score = self._guard_score(feat.mean(0))
+        stain_score = self._stain_score(a)
+        looks = stain_score <= self.colour.get("threshold", float("inf")) and guard_score <= self.guard["threshold"]
+        if not looks:
+            # Never give a verdict on something that is not a microscope slide (for example a photo of the body).
+            return {"looks_like_slide": False, "stain_score": stain_score, "guard_score": guard_score,
+                    "message": "This is not a microscope image of biopsy tissue, so no result is given. A photo cannot show "
+                               "whether there is cancer. If you have noticed a lump or a change, see a doctor."}
         mean = probs.mean(0)
         p_mal = float(mean[4:].sum())
         top = int(mean.argmax())
@@ -75,9 +94,10 @@ class SlideModel:
             "top_type": TYPES[top][0],
             "types": [{"key": k, "name": n, "malignant": m, "prob": float(mean[i])} for i, (k, n, m) in enumerate(TYPES)],
             "regions_agreeing": int(sum((p[4:].sum() > 0.5) == (p_mal > 0.5) for p in probs)),
-            "stain_score": self._stain_score(a),
+            "stain_score": stain_score,
+            "guard_score": guard_score,
+            "looks_like_slide": True,
         }
-        out["looks_like_slide"] = out["stain_score"] <= self.colour.get("threshold", float("inf"))
         if heatmap:
             out["heatmap_png"] = self._heatmap(cam[:, top], boxes, w, h)
         return out

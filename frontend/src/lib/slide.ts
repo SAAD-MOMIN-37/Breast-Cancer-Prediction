@@ -29,11 +29,32 @@ export interface Analysis {
   heat: ImageData            // heat map of the evidence for the verdict, sized to the resized image
   width: number; height: number
   stainScore: number         // how far the colours are from the training slides (z-score distance)
-  looksLikeSlide: boolean
+  guardScore: number         // probability that this is not a microscope slide
+  looksLikeSlide: boolean    // false: not a microscope slide, so no verdict may be shown
   ms: number
 }
 
 let session: Promise<InferenceSession> | null = null
+interface Guard { dim: number; bias: number; threshold: number; mu: Float32Array; sd: Float32Array; w: Float32Array }
+let guard: Guard | null = null
+
+async function loadGuard(): Promise<Guard> {
+  const [meta, bin] = await Promise.all([
+    fetch('/model/guard.json').then(r => r.json()),
+    fetch('/model/guard.bin').then(r => r.arrayBuffer()),
+  ])
+  const all = new Float32Array(bin)
+  const d = meta.dim
+  return { ...meta, mu: all.subarray(0, d), sd: all.subarray(d, 2 * d), w: all.subarray(2 * d, 3 * d) }
+}
+
+/** Probability that the image is not a microscope slide; must match training/guard.py. */
+function guardScore(g: Guard, f: Float32Array) {
+  let z = g.bias
+  for (let i = 0; i < g.dim; i++) z += ((f[i] - g.mu[i]) / g.sd[i]) * g.w[i]
+  return 1 / (1 + Math.exp(-z))
+}
+
 let ortModule: typeof import('onnxruntime-web') | null = null
 
 /** Starts downloading the runtime and the model. Safe to call more than once. */
@@ -46,6 +67,7 @@ export function warmUp(): Promise<InferenceSession> {
       ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1
       const pre = await fetch('/model/preprocess.json').then(r => r.json()) as { input: number[] }
       SIZE = pre.input[2]
+      guard = await loadGuard()
       return ort.InferenceSession.create('/model/model.onnx', { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
     })()
     session.catch(() => { session = null })
@@ -157,5 +179,11 @@ export async function analyse(img: HTMLImageElement, stats: ColourStats): Promis
   }
 
   const stainScore = stain(ctx, w, h, stats)
-  return { probs, probMalignant, top, crops, heat, width: w, height: h, stainScore, looksLikeSlide: stainScore <= stats.threshold, ms: performance.now() - t0 }
+  const feat = (out.feat as Tensor).data as Float32Array
+  const D = feat.length / boxes.length
+  const meanFeat = new Float32Array(D)
+  for (let b = 0; b < boxes.length; b++) for (let i = 0; i < D; i++) meanFeat[i] += feat[b * D + i] / boxes.length
+  const gScore = guard ? guardScore(guard, meanFeat) : Infinity
+  const looksLikeSlide = stainScore <= stats.threshold && guard !== null && gScore <= guard.threshold
+  return { probs, probMalignant, top, crops, heat, width: w, height: h, stainScore, guardScore: gScore, looksLikeSlide, ms: performance.now() - t0 }
 }

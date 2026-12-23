@@ -28,11 +28,14 @@ def test_benign_sample_with_heatmap(client):
     assert body["heatmap_png"].startswith("data:image/png;base64,")
 
 
-def test_flags_non_slide_pictures(client):
+def test_no_verdict_for_photos(client):
+    """A skin-toned picture, like a photo of the body, gets no diagnosis at all."""
     buf = io.BytesIO()
-    Image.new("RGB", (640, 480), (40, 140, 60)).save(buf, format="PNG")  # a flat green picture
-    body = post(client, buf.getvalue(), "green.png").json()
+    Image.new("RGB", (640, 480), (224, 172, 150)).save(buf, format="PNG")
+    body = post(client, buf.getvalue(), "photo.png").json()
     assert body["looks_like_slide"] is False
+    assert "diagnosis" not in body and "types" not in body
+    assert "doctor" in body["message"]
 
 
 def test_rejects_non_images(client):

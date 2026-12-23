@@ -1,0 +1,7 @@
+{
+ "dim": 1280,
+ "bias": -2.981127977371216,
+ "threshold": 0.5,
+ "held_out_slides_blocked": 0.0,
+ "unseen_photos_blocked": 0.9742424242424242
+}

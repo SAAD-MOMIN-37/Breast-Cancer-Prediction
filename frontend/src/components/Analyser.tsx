@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { analyse, loadImage, warmUp, TYPES, type Analysis, type ColourStats } from '../lib/slide'
-import SlideView from './SlideView'
+import SlideView, { NotASlide } from './SlideView'
 
 export interface Sample { file: string; type: number; mag: number; patient: string }
 
 type State =
   | { kind: 'idle' }
+  | { kind: 'ask'; file: Blob; src: string; name: string }
+  | { kind: 'photo'; src: string; name: string }
   | { kind: 'working'; src: string; name: string }
   | { kind: 'done'; src: string; name: string; img: HTMLImageElement; result: Analysis }
   | { kind: 'error'; message: string }
@@ -44,16 +46,23 @@ export default function Analyser() {
     }
   }, [stats])
 
-  const pick = (files: FileList | null) => { const f = files?.[0]; if (f) run(f, f.name) }
+  // Uploads first say what kind of picture they are, so a photo of the body never reaches the model.
+  const ask = useCallback((f: Blob, name: string) => {
+    if (!f.type.startsWith('image/')) { setState({ kind: 'error', message: 'That file is not an image. Use a PNG, JPEG or WebP picture of a slide.' }); return }
+    setState({ kind: 'ask', file: f, src: URL.createObjectURL(f), name })
+    requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: true }))
+  }, [])
+
+  const pick = (files: FileList | null) => { const f = files?.[0]; if (f) ask(f, f.name) }
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const f = [...(e.clipboardData?.files ?? [])].find(x => x.type.startsWith('image/'))
-      if (f) run(f, 'Pasted image')
+      if (f) ask(f, 'Pasted image')
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
-  }, [run])
+  }, [ask])
 
   const busy = state.kind === 'working'
   const hasResult = state.kind === 'done' || state.kind === 'working'
@@ -65,6 +74,10 @@ export default function Analyser() {
         <p>
           A neural network trained on 7,909 microscope images from 82 patients reads the tissue, names the most likely
           of eight tumour types and shades the areas that drove its answer. It runs on your device; the image is never uploaded.
+        </p>
+        <p className="not-photo">
+          <strong>Not for photos of the body.</strong> It only reads lab microscope images of biopsy tissue and cannot check
+          a photo for cancer. If you notice a lump or any change, see a doctor.
         </p>
       </div>
 
@@ -110,6 +123,19 @@ export default function Analyser() {
       {state.kind === 'error' && <p className="an-error" role="alert">{state.message}</p>}
 
       <div ref={resultRef} tabIndex={-1} className="an-result" aria-live="polite">
+        {state.kind === 'ask' && (
+          <div className="ask">
+            <img src={state.src} alt={`Your picture: ${state.name}`} />
+            <div>
+              <p className="ask-q">What is this picture?</p>
+              <div className="ask-btns">
+                <button type="button" className="ask-yes" onClick={() => run(state.file, state.name)}>A microscope image of biopsy tissue</button>
+                <button type="button" onClick={() => setState({ kind: 'photo', src: state.src, name: state.name })}>A photo of the body or skin</button>
+              </div>
+            </div>
+          </div>
+        )}
+        {state.kind === 'photo' && <NotASlide title="This tool cannot check a photo of the body." />}
         {state.kind === 'working' && <SlideView src={state.src} result={null} name={state.name} />}
         {state.kind === 'done' && <SlideView src={state.src} result={state.result} name={state.name} />}
       </div>

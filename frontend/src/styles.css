@@ -258,3 +258,21 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
   .top { gap: 12px; }
   .top nav { gap: 14px; font-size: 14px; }
 }
+
+/* Non-slide images: no verdict, only direction. */
+.not-photo { margin-top: 18px !important; padding: 12px 14px; border-left: 4px solid var(--eosin); background: var(--glass); font-size: 16px !important; color: var(--ink) !important; max-width: 46ch; }
+.blocked { padding: 20px 22px; border-radius: 12px; background: var(--glass); box-shadow: 0 0 0 1.5px var(--eosin-soft); }
+.blocked .b-title { font-size: 24px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; color: var(--ink); }
+.blocked p { margin: 0 0 12px; color: var(--muted); }
+.blocked .b-head { margin: 18px 0 6px; color: var(--ink); font-weight: 700; }
+.blocked ul { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+
+/* Upload question */
+.ask { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 24px; align-items: center; padding: 20px; border-radius: 12px; background: var(--glass); }
+.ask img { width: 100%; border-radius: 8px; display: block; }
+.ask-q { font-size: 22px; font-weight: 700; margin: 0 0 14px; color: var(--ink); }
+.ask-btns { display: grid; gap: 10px; }
+.ask-btns button { text-align: left; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--eosin-soft); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.ask-btns button:hover, .ask-btns button:focus-visible { border-color: var(--eosin); }
+.ask-btns .ask-yes { background: var(--eosin); border-color: var(--eosin); color: #fff; }
+@media (max-width: 560px) { .ask { grid-template-columns: 1fr; } .ask img { max-height: 200px; object-fit: cover; } }
