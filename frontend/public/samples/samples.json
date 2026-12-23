@@ -1,0 +1,50 @@
+[
+ {
+  "file": "adenosis-40x.jpg",
+  "type": 0,
+  "mag": 40,
+  "patient": "14-22549CD"
+ },
+ {
+  "file": "fibroadenoma-100x.jpg",
+  "type": 1,
+  "mag": 100,
+  "patient": "14-14134"
+ },
+ {
+  "file": "phyllodes_tumor-200x.jpg",
+  "type": 2,
+  "mag": 200,
+  "patient": "14-29315EF"
+ },
+ {
+  "file": "tubular_adenoma-400x.jpg",
+  "type": 3,
+  "mag": 400,
+  "patient": "14-16184"
+ },
+ {
+  "file": "ductal_carcinoma-40x.jpg",
+  "type": 4,
+  "mag": 40,
+  "patient": "14-17915"
+ },
+ {
+  "file": "lobular_carcinoma-100x.jpg",
+  "type": 5,
+  "mag": 100,
+  "patient": "14-15570"
+ },
+ {
+  "file": "mucinous_carcinoma-200x.jpg",
+  "type": 6,
+  "mag": 200,
+  "patient": "14-13413"
+ },
+ {
+  "file": "papillary_carcinoma-400x.jpg",
+  "type": 7,
+  "mag": 400,
+  "patient": "15-190EF"
+ }
+]

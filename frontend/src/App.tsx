@@ -1,114 +1,77 @@
-import { useState } from 'react'
-import FeatureForm from './components/FeatureForm'
-import ResultsCard from './components/ResultsCard'
-import { CancerPrediction } from './api/cancer'
-import './App.css'
+import { useEffect, useState } from 'react'
+import Analyser from './components/Analyser'
+import ReportCard from './components/ReportCard'
+import MeasurementsPage from './pages/Measurements'
 
-function App() {
-  const [result, setResult] = useState<CancerPrediction | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+const REPO = 'https://github.com/SAAD-MOMIN-37/Breast-Cancer-Prediction'
+type Route = '/' | '/measurements'
 
-  const handleResult = (prediction: CancerPrediction) => {
-    setResult(prediction)
-    setError(null)
+const current = (): Route => (location.pathname.replace(/\/+$/, '') === '/measurements' ? '/measurements' : '/')
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(current)
+  useEffect(() => {
+    const onPop = () => setRoute(current())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    document.title = route === '/' ? 'Nucleus: breast biopsy image analysis' : 'Nucleus: classify from nucleus measurements'
+  }, [route])
+
+  const go = (to: Route) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    if (to !== route) { history.pushState(null, '', to); setRoute(to); window.scrollTo(0, 0) }
   }
 
   return (
-    <div className="app-shell">
-      <div className="background-glow glow-one" />
-      <div className="background-glow glow-two" />
-
-      <header className="hero">
-        <div className="hero-badge">
-          <span className="status-dot" />
-          AI DIAGNOSTIC SYSTEM
-        </div>
-
-        <h1>
-          Breast Cancer
-          <span> Prediction</span>
-        </h1>
-
-        <p>
-          Machine-learning powered breast tumor classification
-          using an ensemble prediction pipeline.
-        </p>
+    <div className="page">
+      <a className="skip" href="#main">Skip to content</a>
+      <header className="top">
+        <a className="mark" href="/" onClick={go('/')}>Nucleus</a>
+        <nav aria-label="Site">
+          <a href="/" onClick={go('/')} aria-current={route === '/' ? 'page' : undefined}>Slide images</a>
+          <a href="/measurements" onClick={go('/measurements')} aria-current={route === '/measurements' ? 'page' : undefined}>Measurements</a>
+          <a href={REPO} target="_blank" rel="noreferrer">Code</a>
+        </nav>
       </header>
 
-      <main className="dashboard">
-        <section className="workspace-card">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">MODEL INPUT</span>
-              <h2>Tumor Characteristics</h2>
+      <main id="main">
+        {route === '/' ? (
+          <>
+            <Analyser />
+            <ReportCard />
+            <section className="method" id="method" aria-labelledby="method-h">
+              <h2 id="method-h">How it was built</h2>
               <p>
-                Enter the 30 diagnostic features used by the trained model.
+                The model is an EfficientNet-B0 convolutional network, pretrained on everyday photographs and then fine-tuned on
+                the BreakHis dataset: 7,909 H&amp;E stained breast biopsy images at 40×, 100×, 200× and 400× from 82 patients,
+                covering four benign and four malignant tumour types. Training used random crops, flips, rotations and colour
+                jitter so that it copes with different scanners and stains.
               </p>
-            </div>
-
-            <div className="feature-count">
-              <strong>30</strong>
-              <span>features</span>
-            </div>
-          </div>
-
-          <FeatureForm
-            onPredict={handleResult}
-            loading={loading}
-            setLoading={setLoading}
-            setError={setError}
-          />
-
-          {error && (
-            <div className="error-box">
-              <span className="error-icon">!</span>
-              <div>
-                <strong>Prediction Error</strong>
-                <p>{error}</p>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <aside className="results-panel">
-          {result ? (
-            <ResultsCard prediction={result} />
-          ) : (
-            <div className="empty-result">
-              <div className="empty-icon">✦</div>
-
-              <span className="eyebrow">PREDICTION OUTPUT</span>
-
-              <h2>Awaiting Analysis</h2>
-
               <p>
-                Submit the tumor characteristics to generate
-                the model prediction and probability distribution.
+                To score a slide, the page resizes it, takes five overlapping crops and averages the model’s answers. The shading
+                is a class activation map: the network’s own evidence for its top answer, projected back onto the image. The
+                weights run in your browser through WebAssembly, so the image never leaves your device.
               </p>
-
-              <div className="empty-line">
-                <span />
-                Ready for inference
-              </div>
-            </div>
-          )}
-        </aside>
+              <p className="credit">
+                Dataset: Spanhol, F., Oliveira, L. S., Petitjean, C. and Heutte, L., “A Dataset for Breast Cancer Histopathological
+                Image Classification”, IEEE Transactions on Biomedical Engineering, 2016. Licensed under{' '}
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Sample
+                images on this page are from that dataset, resized.
+              </p>
+            </section>
+          </>
+        ) : (
+          <MeasurementsPage />
+        )}
       </main>
 
-      <footer className="app-footer">
-        <div>
-          <strong>AI • MACHINE LEARNING • HEALTHCARE</strong>
-          <span>Educational prototype</span>
-        </div>
-
-        <p>
-          This system is for educational and experimental purposes only.
-          It is not a medical diagnostic tool.
-        </p>
+      <footer className="foot">
+        <span>Built by <a href="https://github.com/SAAD-MOMIN-37" target="_blank" rel="noreferrer">Saad Momin</a></span>
+        <span>For learning only. It cannot diagnose anyone.</span>
       </footer>
     </div>
   )
 }
-
-export default App

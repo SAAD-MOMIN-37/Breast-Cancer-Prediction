@@ -1,5 +1,8 @@
-"""Cancer Prediction Backend Entry Point"""
+"""Start the API (and the built frontend, if present) on http://localhost:8001."""
+
+import os
+
 import uvicorn
 
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8001, reload=True)
+    uvicorn.run("app.main:app", host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "8001")), reload=os.getenv("RELOAD") == "1")
