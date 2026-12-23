@@ -88,7 +88,7 @@ export default function Analyser() {
         onDrop={e => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files) }}
       >
         <div className="glass-label" aria-hidden="true">
-          <span>Nucleus</span>
+          <span>HistoLens</span>
           <span>H&amp;E</span>
         </div>
         <button className="glass-drop" type="button" onClick={() => fileRef.current?.click()} disabled={busy}>

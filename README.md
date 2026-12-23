@@ -1,4 +1,4 @@
-# Nucleus: breast cancer prediction
+# HistoLens: breast cancer prediction
 
 **Live:** https://saad-cancer-prediction.pages.dev
 

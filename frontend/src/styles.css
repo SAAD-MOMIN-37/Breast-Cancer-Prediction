@@ -13,7 +13,7 @@ h2 { font-size: 19px; margin: 0 0 4px; }
 .page { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 
 .top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
-.mark { font-weight: 700; font-size: 18px; color: var(--hema); }
+.mark { font-weight: 700; font-size: 20px; color: var(--hema); }
 .top nav { display: flex; gap: 24px; font-size: 15px; }
 .top nav a { color: var(--muted); }
 
@@ -140,7 +140,9 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
 /* ---------- Site shell ---------- */
 .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 10; }
 .skip:focus { left: 12px; }
-.mark { text-decoration: none; }
+.mark { text-decoration: none; display: inline-flex; align-items: center; gap: 9px; letter-spacing: -0.01em; }
+.mark img { display: block; }
+.top nav .gh { display: inline-flex; align-items: center; gap: 6px; }
 .top nav a[aria-current='page'] { color: var(--ink); font-weight: 700; text-decoration: none; }
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1.5px solid var(--rule); padding-top: 20px; }
 .fine { font-size: 13.5px; color: #8F88A3; }
@@ -276,3 +278,5 @@ i.b { background: var(--hema); } i.m { background: var(--eosin); }
 .ask-btns button:hover, .ask-btns button:focus-visible { border-color: var(--eosin); }
 .ask-btns .ask-yes { background: var(--eosin); border-color: var(--eosin); color: #fff; }
 @media (max-width: 560px) { .ask { grid-template-columns: 1fr; } .ask img { max-height: 200px; object-fit: cover; } }
+
+@media (max-width: 520px) { .top nav .gh-text { display: none; } .mark { font-size: 18px; gap: 7px; } .mark img { width: 24px; height: 24px; } }
