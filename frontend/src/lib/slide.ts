@@ -57,6 +57,30 @@ function guardScore(g: Guard, f: Float32Array) {
 
 let ortModule: typeof import('onnxruntime-web') | null = null
 
+export interface LoadProgress { loaded: number; total: number }
+const progressListeners = new Set<(p: LoadProgress) => void>()
+/** Subscribe to model download progress (bytes). Returns an unsubscribe function. */
+export function onModelProgress(cb: (p: LoadProgress) => void) { progressListeners.add(cb); return () => { progressListeners.delete(cb) } }
+
+async function fetchModel(url: string): Promise<Uint8Array> {
+  const res = await fetch(url)
+  if (!res.ok || !res.body) throw new Error('model download failed')
+  const total = Number(res.headers.get('content-length')) || 8_100_000
+  const reader = res.body.getReader()
+  const parts: Uint8Array[] = []
+  let loaded = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    parts.push(value); loaded += value.length
+    progressListeners.forEach(f => f({ loaded, total }))
+  }
+  const buf = new Uint8Array(loaded)
+  let o = 0
+  for (const p of parts) { buf.set(p, o); o += p.length }
+  return buf
+}
+
 /** Starts downloading the runtime and the model. Safe to call more than once. */
 export function warmUp(): Promise<InferenceSession> {
   if (!session) {
@@ -68,7 +92,8 @@ export function warmUp(): Promise<InferenceSession> {
       const pre = await fetch('/model/preprocess.json').then(r => r.json()) as { input: number[] }
       SIZE = pre.input[2]
       guard = await loadGuard()
-      return ort.InferenceSession.create('/model/model.onnx', { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
+      const bytes = await fetchModel('/model/model.onnx')
+      return ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
     })()
     session.catch(() => { session = null })
   }

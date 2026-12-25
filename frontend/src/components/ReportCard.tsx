@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TYPES } from '../lib/slide'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 interface Test {
   images: number; patients: number
@@ -35,9 +37,17 @@ function PatientStrip({ patients }: { patients: Patient[] }) {
         <line x1={x(0)} x2={x(1)} y1={BASE + R + 6} y2={BASE + R + 6} className="axis" />
         <line x1={x(0.5)} x2={x(0.5)} y1={top + 4} y2={BASE + R + 12} className="cut" />
         {placed.map(({ pt, cx, cy }) => (
-          <circle key={pt.id} cx={cx} cy={cy} r={R} className={pt.type >= 4 ? 'm' : 'b'}>
-            <title>{`${TYPES[pt.type].name}, ${pt.images} images: read ${Math.round(pt.prob_malignant * 100)}% malignant on average`}</title>
-          </circle>
+          <Tooltip key={pt.id}>
+            <TooltipTrigger asChild>
+              <circle cx={cx} cy={cy} r={R} className={pt.type >= 4 ? 'm' : 'b'} tabIndex={0}
+                aria-label={`${TYPES[pt.type].name}, ${pt.images} images, read ${Math.round(pt.prob_malignant * 100)}% malignant`} />
+            </TooltipTrigger>
+            <TooltipContent side="top" className="hl-tip">
+              <strong>{TYPES[pt.type].name}</strong>
+              <span>{pt.images} images, read {Math.round(pt.prob_malignant * 100)}% malignant on average</span>
+              <span>{pt.predicted_type === pt.type ? 'Type named correctly' : `Type read as ${TYPES[pt.predicted_type].name.toLowerCase()}`}</span>
+            </TooltipContent>
+          </Tooltip>
         ))}
         <text x={x(0)} y={BASE + 36} className="lab">0% malignant</text>
         <text x={x(0.5)} y={BASE + 36} className="lab mid">50%</text>
@@ -70,6 +80,13 @@ export default function ReportCard() {
         inflates scores.
       </p>
 
+      <Tabs defaultValue="patients" className="hl-tabs rep-tabs">
+        <TabsList variant="line" className="hl-tabs-list">
+          <TabsTrigger value="patients">Each patient</TabsTrigger>
+          <TabsTrigger value="mistakes">Where the mistakes go</TabsTrigger>
+          <TabsTrigger value="zoom">By magnification</TabsTrigger>
+        </TabsList>
+        <TabsContent value="patients">
       {patients.length > 0 && <PatientStrip patients={patients} />}
 
       <p className="rep-images">
@@ -77,7 +94,8 @@ export default function ReportCard() {
         malignant images and clears {p(t.specificity)} of benign ones. Naming the exact tumour type is harder, at {p(t.type_accuracy)}.
       </p>
 
-      <div className="rep-grid">
+        </TabsContent>
+        <TabsContent value="mistakes">
         <figure className="confusion">
           <figcaption>Where the tumour-type mistakes go. Each row is the true type; shading shows the share of its images given each answer.</figcaption>
           <table>
@@ -106,8 +124,9 @@ export default function ReportCard() {
           </table>
         </figure>
 
+        </TabsContent>
+        <TabsContent value="zoom">
         <div className="rep-side">
-          <h3>By magnification</h3>
           <table className="mag">
             <thead><tr><th scope="col">Zoom</th><th scope="col">Benign or malignant</th><th scope="col">Exact type</th></tr></thead>
             <tbody>
@@ -126,7 +145,8 @@ export default function ReportCard() {
             not a validated medical device.
           </p>
         </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </section>
   )
 }

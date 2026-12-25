@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { analyse, loadImage, warmUp, TYPES, type Analysis, type ColourStats } from '../lib/slide'
+import { analyse, loadImage, onModelProgress, warmUp, TYPES, type Analysis, type ColourStats, type LoadProgress } from '../lib/slide'
+import { Progress } from '@/components/ui/progress'
 import SlideView, { NotASlide } from './SlideView'
 import HeroLens from './HeroLens'
 
@@ -21,13 +22,16 @@ export default function Analyser() {
   const [stats, setStats] = useState<ColourStats | null>(null)
   const [over, setOver] = useState(false)
   const [modelReady, setModelReady] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [progress, setProgress] = useState<LoadProgress | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     fetch('/samples/samples.json').then(r => r.json()).then(setSamples).catch(() => setSamples([]))
     fetch('/model/colour_stats.json').then(r => r.json()).then(setStats).catch(() => setStats(null))
+    const off = onModelProgress(setProgress)
     warmUp().then(() => setModelReady('ready'), () => setModelReady('failed'))
+    return off
   }, [])
 
   const run = useCallback(async (src: Blob | string, name: string) => {
@@ -70,7 +74,7 @@ export default function Analyser() {
   const hasResult = state.kind === 'done' || state.kind === 'working'
 
   return (
-    <section className={`analyser${hasResult ? ' has-result' : ''}`} aria-labelledby="an-h">
+    <section id="analyse" className={`analyser${hasResult ? ' has-result' : ''}`} aria-labelledby="an-h">
       <div className="an-copy">
         <h1 id="an-h">Drop in a biopsy slide. See where the model looks.</h1>
         <p>
@@ -106,10 +110,20 @@ export default function Analyser() {
         </button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/tiff" hidden onChange={e => { pick(e.target.files); e.target.value = '' }} />
       </div>
-      <p className="an-status" aria-live="polite">
-        {modelReady === 'loading' && 'Loading the model (about 10 MB, once)…'}
+      <div className="an-status" aria-live="polite">
+        {modelReady === 'loading' && (
+          <>
+            <span>
+              {progress && progress.loaded < progress.total
+                ? `Loading the model: ${(progress.loaded / 1e6).toFixed(1)} of ${(progress.total / 1e6).toFixed(1)} MB, once`
+                : 'Preparing the model…'}
+            </span>
+            <Progress value={progress ? Math.min(100, (progress.loaded / progress.total) * 100) : 0} className="hl-progress"
+              aria-label="Model download" />
+          </>
+        )}
         {modelReady === 'failed' && 'The model did not load. Reload the page to try again.'}
-      </p>
+      </div>
 
       {samples.length > 0 && (
         <div className="tray">
