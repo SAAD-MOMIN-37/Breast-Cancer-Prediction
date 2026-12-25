@@ -1,2 +1,1 @@
-"""Cancer Prediction API package"""
-from .main import app
+"""Breast cancer prediction API package."""

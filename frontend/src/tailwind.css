@@ -1,0 +1,28 @@
+/* Tailwind theme and utilities only: no preflight, so the hand-written styles in styles.css keep control. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* shadcn tokens mapped onto the H&E palette. */
+@theme inline {
+  --color-background: #F7F5FB;
+  --color-foreground: #221A3A;
+  --color-primary: #4F3D91;
+  --color-primary-foreground: #FFFFFF;
+  --color-accent: #B8336C;
+  --color-accent-foreground: #FFFFFF;
+  --color-muted: #ECE8F4;
+  --color-muted-foreground: #5E5675;
+  --color-border: #DCD5EA;
+  --color-input: #CFC6E2;
+  --color-ring: #4F3D91;
+  --color-popover: #221A3A;
+  --color-popover-foreground: #FFFFFF;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+/* Minimal reset for shadcn parts only (they carry data-slot), standing in for the skipped preflight. */
+@layer base {
+  [data-slot], [data-slot] *, [data-slot]::before, [data-slot]::after { box-sizing: border-box; border: 0 solid; }
+  button[data-slot] { background: none; font: inherit; color: inherit; margin: 0; padding: 0; cursor: pointer; }
+}

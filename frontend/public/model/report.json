@@ -1,0 +1,280 @@
+{
+ "arch": "efficientnet_b0.ra_in1k",
+ "classes": [
+  "adenosis",
+  "fibroadenoma",
+  "phyllodes_tumor",
+  "tubular_adenoma",
+  "ductal_carcinoma",
+  "lobular_carcinoma",
+  "mucinous_carcinoma",
+  "papillary_carcinoma"
+ ],
+ "split_counts": {
+  "train": {
+   "images": 4904,
+   "patients": 52
+  },
+  "val": {
+   "images": 1142,
+   "patients": 12
+  },
+  "test": {
+   "images": 1863,
+   "patients": 17
+  }
+ },
+ "test": {
+  "images": 1863,
+  "patients": 17,
+  "type_accuracy": 0.46162104133118625,
+  "type_balanced_accuracy": 0.3564510553419747,
+  "type_macro_f1": 0.34001919030710104,
+  "binary_accuracy": 0.9490069779924852,
+  "binary_balanced_accuracy": 0.9552971314074112,
+  "sensitivity": 0.9405568096313017,
+  "specificity": 0.9700374531835206,
+  "binary_auc": 0.9869435215010581,
+  "type_confusion": [
+   [
+    122,
+    1,
+    4,
+    0,
+    0,
+    0,
+    5,
+    0
+   ],
+   [
+    4,
+    120,
+    33,
+    47,
+    0,
+    3,
+    3,
+    0
+   ],
+   [
+    1,
+    2,
+    2,
+    47,
+    0,
+    0,
+    8,
+    0
+   ],
+   [
+    4,
+    91,
+    4,
+    29,
+    0,
+    0,
+    3,
+    1
+   ],
+   [
+    1,
+    8,
+    1,
+    1,
+    485,
+    235,
+    64,
+    85
+   ],
+   [
+    26,
+    1,
+    2,
+    1,
+    62,
+    52,
+    56,
+    1
+   ],
+   [
+    0,
+    6,
+    0,
+    13,
+    79,
+    31,
+    48,
+    6
+   ],
+   [
+    0,
+    11,
+    0,
+    15,
+    0,
+    0,
+    37,
+    2
+   ]
+  ],
+  "binary_confusion": [
+   [
+    518,
+    16
+   ],
+   [
+    79,
+    1250
+   ]
+  ],
+  "by_magnification": {
+   "40": {
+    "binary_accuracy": 0.9590163934426229,
+    "type_accuracy": 0.5430327868852459
+   },
+   "100": {
+    "binary_accuracy": 0.963265306122449,
+    "type_accuracy": 0.42857142857142855
+   },
+   "200": {
+    "binary_accuracy": 0.9653679653679653,
+    "type_accuracy": 0.46320346320346323
+   },
+   "400": {
+    "binary_accuracy": 0.9030732860520094,
+    "type_accuracy": 0.40425531914893614
+   }
+  },
+  "patient_type_accuracy": 0.5294117647058824,
+  "patient_binary_accuracy": 1.0,
+  "patient_type_balanced_accuracy": 0.34375
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 3.4617564779315844,
+   "type_balanced_accuracy": 0.2848252726043177,
+   "binary_balanced_accuracy": 0.6642752005292318,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 2,
+   "loss": 1.4509077033249822,
+   "type_balanced_accuracy": 0.28466535657067094,
+   "binary_balanced_accuracy": 0.7504027123129082,
+   "patient_type_accuracy": 0.5
+  },
+  {
+   "epoch": 3,
+   "loss": 1.0895428439726837,
+   "type_balanced_accuracy": 0.33151567632644885,
+   "binary_balanced_accuracy": 0.7555991069213595,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 4,
+   "loss": 0.9554335489553106,
+   "type_balanced_accuracy": 0.33028491045041636,
+   "binary_balanced_accuracy": 0.768247746630282,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 5,
+   "loss": 0.8883247330760489,
+   "type_balanced_accuracy": 0.3248622343321512,
+   "binary_balanced_accuracy": 0.7700421731580254,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 6,
+   "loss": 0.8468751843173975,
+   "type_balanced_accuracy": 0.33833041860488855,
+   "binary_balanced_accuracy": 0.776068800132308,
+   "patient_type_accuracy": 0.5
+  },
+  {
+   "epoch": 7,
+   "loss": 0.7679594278724509,
+   "type_balanced_accuracy": 0.3517584230966428,
+   "binary_balanced_accuracy": 0.7546663358967998,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 8,
+   "loss": 0.7294895541998535,
+   "type_balanced_accuracy": 0.33727029329657066,
+   "binary_balanced_accuracy": 0.795073182833044,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 9,
+   "loss": 0.7188097207425663,
+   "type_balanced_accuracy": 0.3651955438653075,
+   "binary_balanced_accuracy": 0.7881220540808732,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 10,
+   "loss": 0.6934210242882832,
+   "type_balanced_accuracy": 0.3730714263395669,
+   "binary_balanced_accuracy": 0.8025965434548912,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 11,
+   "loss": 0.6752396926988785,
+   "type_balanced_accuracy": 0.3464953393631968,
+   "binary_balanced_accuracy": 0.7905747126436782,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 12,
+   "loss": 0.6753197546689779,
+   "type_balanced_accuracy": 0.3350433584262019,
+   "binary_balanced_accuracy": 0.7897047878938228,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 13,
+   "loss": 0.6469826159625031,
+   "type_balanced_accuracy": 0.36678426579941475,
+   "binary_balanced_accuracy": 0.7989134209873481,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 14,
+   "loss": 0.6480016019954962,
+   "type_balanced_accuracy": 0.3484399097459876,
+   "binary_balanced_accuracy": 0.8028396593070372,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 15,
+   "loss": 0.6337473153290119,
+   "type_balanced_accuracy": 0.34658618435863586,
+   "binary_balanced_accuracy": 0.8052377408418093,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 16,
+   "loss": 0.6356557140925969,
+   "type_balanced_accuracy": 0.3563014470506167,
+   "binary_balanced_accuracy": 0.797831803522699,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 17,
+   "loss": 0.6383211005959192,
+   "type_balanced_accuracy": 0.36270286549883324,
+   "binary_balanced_accuracy": 0.7925891011328867,
+   "patient_type_accuracy": 0.5833333333333334
+  },
+  {
+   "epoch": 18,
+   "loss": 0.629255409536315,
+   "type_balanced_accuracy": 0.36029981316941984,
+   "binary_balanced_accuracy": 0.7920797155379145,
+   "patient_type_accuracy": 0.5833333333333334
+  }
+ ]
+}

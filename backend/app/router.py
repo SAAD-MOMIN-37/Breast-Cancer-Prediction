@@ -1,68 +1,57 @@
-"""Breast Cancer Prediction API Routes."""
+"""API routes."""
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from __future__ import annotations
 
-from .service import predict_cancer
+import logging
 
+from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 
-router = APIRouter(
-    prefix="/api/cancer",
-    tags=["Cancer Prediction"],
-)
+from .features import FEATURES
+from .model import MODEL_LABELS
+from .schemas import ModelInfo, PredictRequest, PredictResponse, SlideResponse
+from .slide import BadImage
 
-
-class CancerPredictRequest(BaseModel):
-    radius_mean: float = Field(..., gt=0)
-    texture_mean: float = Field(..., gt=0)
-    perimeter_mean: float = Field(..., gt=0)
-    area_mean: float = Field(..., gt=0)
-    smoothness_mean: float = Field(..., gt=0)
-    compactness_mean: float = Field(..., gt=0)
-    concavity_mean: float = Field(..., gt=0)
-    concave_points_mean: float = Field(..., gt=0)
-    symmetry_mean: float = Field(..., gt=0)
-    fractal_dimension_mean: float = Field(..., gt=0)
-
-    radius_se: float = Field(..., gt=0)
-    texture_se: float = Field(..., gt=0)
-    perimeter_se: float = Field(..., gt=0)
-    area_se: float = Field(..., gt=0)
-    smoothness_se: float = Field(..., gt=0)
-    compactness_se: float = Field(..., gt=0)
-    concavity_se: float = Field(..., gt=0)
-    concave_points_se: float = Field(..., gt=0)
-    symmetry_se: float = Field(..., gt=0)
-    fractal_dimension_se: float = Field(..., gt=0)
-
-    radius_worst: float = Field(..., gt=0)
-    texture_worst: float = Field(..., gt=0)
-    perimeter_worst: float = Field(..., gt=0)
-    area_worst: float = Field(..., gt=0)
-    smoothness_worst: float = Field(..., gt=0)
-    compactness_worst: float = Field(..., gt=0)
-    concavity_worst: float = Field(..., gt=0)
-    concave_points_worst: float = Field(..., gt=0)
-    symmetry_worst: float = Field(..., gt=0)
-    fractal_dimension_worst: float = Field(..., gt=0)
+log = logging.getLogger(__name__)
+router = APIRouter(prefix="/api/cancer", tags=["Cancer prediction"])
 
 
-class CancerPredictResponse(BaseModel):
-    diagnosis: str
-    confidence: float
-    prob_benign: float
-    prob_malignant: float
-
-
-@router.post(
-    "/predict",
-    response_model=CancerPredictResponse,
-)
-async def predict(request: CancerPredictRequest):
+@router.post("/predict", response_model=PredictResponse)
+def predict(body: PredictRequest, request: Request) -> dict:  # type: ignore[valid-type]
     try:
-        return predict_cancer(request.model_dump())
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Prediction failed: {str(exc)}",
-        ) from exc
+        return request.app.state.ensemble.predict(body.model_dump())  # type: ignore[attr-defined]
+    except Exception:
+        log.exception("Prediction failed")
+        raise HTTPException(status_code=500, detail="The model could not score these values. Check that all 30 are numbers and try again.")
+
+
+@router.get("/model", response_model=ModelInfo)
+def model_info() -> dict:
+    return {
+        "features": FEATURES,
+        "models": list(MODEL_LABELS.values()),
+        "note": "Soft-voting ensemble trained on the Wisconsin Diagnostic Breast Cancer dataset. For learning only, not for diagnosis.",
+    }
+
+
+slide_router = APIRouter(prefix="/api/slide", tags=["Slide image analysis"])
+MAX_UPLOAD = 25 * 1024 * 1024
+
+
+@slide_router.post("/analyze", response_model=SlideResponse, response_model_exclude_none=True)
+async def analyze(request: Request, image: UploadFile = File(..., description="H&E stained breast biopsy image"),
+                  heatmap: bool = Query(False, description="Include a greyscale PNG of where the model looked")) -> dict:
+    model = getattr(request.app.state, "slide", None)
+    if model is None:
+        raise HTTPException(status_code=503, detail="The slide model is not installed on this server.")
+    data = await image.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(status_code=413, detail="The image is over 25 MB. Send a smaller copy.")
+    try:
+        img = model.read(data)
+    except BadImage as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    try:
+        return model.analyse(img, heatmap=heatmap)
+    except Exception:
+        log.exception("Slide analysis failed")
+        raise HTTPException(status_code=500, detail="The model could not analyse this image. Try a different file.")

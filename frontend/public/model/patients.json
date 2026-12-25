@@ -1,0 +1,155 @@
+[
+ {
+  "id": "P1",
+  "type": 0,
+  "images": 132,
+  "prob_malignant": 0.124,
+  "predicted_type": 0,
+  "binary_correct": true,
+  "images_binary_correct": 0.962
+ },
+ {
+  "id": "P2",
+  "type": 1,
+  "images": 142,
+  "prob_malignant": 0.11,
+  "predicted_type": 1,
+  "binary_correct": true,
+  "images_binary_correct": 0.965
+ },
+ {
+  "id": "P3",
+  "type": 1,
+  "images": 68,
+  "prob_malignant": 0.094,
+  "predicted_type": 3,
+  "binary_correct": true,
+  "images_binary_correct": 0.985
+ },
+ {
+  "id": "P4",
+  "type": 2,
+  "images": 60,
+  "prob_malignant": 0.21,
+  "predicted_type": 3,
+  "binary_correct": true,
+  "images_binary_correct": 0.933
+ },
+ {
+  "id": "P5",
+  "type": 3,
+  "images": 132,
+  "prob_malignant": 0.106,
+  "predicted_type": 1,
+  "binary_correct": true,
+  "images_binary_correct": 0.985
+ },
+ {
+  "id": "P6",
+  "type": 4,
+  "images": 60,
+  "prob_malignant": 0.831,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 0.95
+ },
+ {
+  "id": "P7",
+  "type": 4,
+  "images": 145,
+  "prob_malignant": 0.866,
+  "predicted_type": 5,
+  "binary_correct": true,
+  "images_binary_correct": 0.993
+ },
+ {
+  "id": "P8",
+  "type": 4,
+  "images": 131,
+  "prob_malignant": 0.878,
+  "predicted_type": 5,
+  "binary_correct": true,
+  "images_binary_correct": 0.985
+ },
+ {
+  "id": "P9",
+  "type": 4,
+  "images": 137,
+  "prob_malignant": 0.887,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 1.0
+ },
+ {
+  "id": "P10",
+  "type": 4,
+  "images": 129,
+  "prob_malignant": 0.948,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 1.0
+ },
+ {
+  "id": "P11",
+  "type": 4,
+  "images": 79,
+  "prob_malignant": 0.928,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 1.0
+ },
+ {
+  "id": "P12",
+  "type": 4,
+  "images": 111,
+  "prob_malignant": 0.902,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 1.0
+ },
+ {
+  "id": "P13",
+  "type": 4,
+  "images": 88,
+  "prob_malignant": 0.962,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 1.0
+ },
+ {
+  "id": "P14",
+  "type": 5,
+  "images": 201,
+  "prob_malignant": 0.807,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 0.876
+ },
+ {
+  "id": "P15",
+  "type": 6,
+  "images": 119,
+  "prob_malignant": 0.887,
+  "predicted_type": 4,
+  "binary_correct": true,
+  "images_binary_correct": 0.983
+ },
+ {
+  "id": "P16",
+  "type": 6,
+  "images": 64,
+  "prob_malignant": 0.693,
+  "predicted_type": 6,
+  "binary_correct": true,
+  "images_binary_correct": 0.766
+ },
+ {
+  "id": "P17",
+  "type": 7,
+  "images": 65,
+  "prob_malignant": 0.521,
+  "predicted_type": 6,
+  "binary_correct": true,
+  "images_binary_correct": 0.523
+ }
+]

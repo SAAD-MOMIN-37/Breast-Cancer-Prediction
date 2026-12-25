@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F5FB"/>
+      <stop offset="1" stop-color="#ECE6F6"/>
+    </linearGradient>
+    <radialGradient id="tissue" cx="0.45" cy="0.42" r="0.7">
+      <stop offset="0" stop-color="#F6DCE7"/>
+      <stop offset="0.6" stop-color="#E7B9D2"/>
+      <stop offset="1" stop-color="#C98CB6"/>
+    </radialGradient>
+    <clipPath id="eye"><circle cx="1010" cy="200" r="138"/></clipPath>
+  </defs>
+  <rect width="1280" height="400" fill="url(#bg)"/>
+
+  <!-- eyepiece with stylised H&E tissue -->
+  <g clip-path="url(#eye)">
+    <rect x="860" y="50" width="300" height="300" fill="url(#tissue)"/>
+    <g fill="#F9F3F8" opacity=".9">
+      <ellipse cx="930" cy="120" rx="34" ry="26"/><ellipse cx="1090" cy="150" rx="30" ry="40"/>
+      <ellipse cx="1070" cy="290" rx="38" ry="24"/><ellipse cx="925" cy="270" rx="26" ry="30"/>
+    </g>
+    <g fill="#4F3D91">
+      <ellipse cx="1000" cy="190" rx="20" ry="14" transform="rotate(-25 1000 190)"/>
+      <ellipse cx="968" cy="232" rx="11" ry="8" opacity=".8"/><ellipse cx="1040" cy="228" rx="12" ry="9" opacity=".85"/>
+      <ellipse cx="1012" cy="150" rx="9" ry="7" opacity=".7"/><ellipse cx="955" cy="180" rx="8" ry="6" opacity=".65"/>
+      <ellipse cx="1050" cy="190" rx="7" ry="6" opacity=".6"/><ellipse cx="1000" cy="260" rx="9" ry="7" opacity=".7"/>
+    </g>
+    <rect x="860" y="50" width="300" height="300" fill="#1C1230" opacity=".28"/>
+    <circle cx="1005" cy="205" r="80" fill="#F7F5FB" opacity=".22"/>
+  </g>
+  <circle cx="1010" cy="200" r="138" fill="none" stroke="#4F3D91" stroke-width="14"/>
+  <circle cx="1010" cy="200" r="146" fill="none" stroke="#3A2C6E" stroke-width="2"/>
+
+  <!-- wordmark -->
+  <g transform="translate(96 118)">
+    <circle cx="26" cy="26" r="22" fill="#F6DCE7" stroke="#4F3D91" stroke-width="5"/>
+    <ellipse cx="27" cy="25" rx="10" ry="7.6" fill="#4F3D91" transform="rotate(-28 27 25)"/>
+    <text x="66" y="40" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#4F3D91" letter-spacing="-0.5">HistoLens</text>
+  </g>
+  <text x="96" y="232" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#221A3A" letter-spacing="-0.8">Drop in a biopsy slide.</text>
+  <text x="96" y="280" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#221A3A" letter-spacing="-0.8">See where the model looks.</text>
+  <text x="96" y="326" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#5E5675">Breast histopathology analysis that runs entirely in your browser.</text>
+</svg>
