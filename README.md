@@ -231,7 +231,7 @@ Retraining, exporting and deploying are covered step by step in [docs/DEVELOPMEN
 ## Project structure
 
 ```text
-Breast-Cancer-Prediction/
+HistoLens/
 ├── frontend/                React site (deployed to Cloudflare Pages)
 │   ├── public/model/        model.onnx, guard, report and per-patient results
 │   ├── public/samples/      eight test-patient sample slides

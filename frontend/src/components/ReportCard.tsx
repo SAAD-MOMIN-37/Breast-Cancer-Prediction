@@ -172,7 +172,7 @@ export default function ReportCard() {
           </table>
           <p className="fine">
             {t.patients} people is a small test, so real-world results could be different. For the exact figures, see the{' '}
-            <a href="https://github.com/SAAD-MOMIN-37/Breast-Cancer-Prediction/blob/main/docs/MODEL.md" target="_blank" rel="noreferrer">model details</a>.
+            <a href="https://github.com/SAAD-MOMIN-37/HistoLens/blob/main/docs/MODEL.md" target="_blank" rel="noreferrer">model details</a>.
             HistoLens is a learning project, not a medical device.
           </p>
         </div>

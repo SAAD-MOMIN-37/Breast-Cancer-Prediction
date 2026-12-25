@@ -3,7 +3,7 @@ import Analyser from './components/Analyser'
 import ReportCard from './components/ReportCard'
 import MeasurementsPage from './pages/Measurements'
 
-const REPO = 'https://github.com/SAAD-MOMIN-37/Breast-Cancer-Prediction'
+const REPO = 'https://github.com/SAAD-MOMIN-37/HistoLens'
 type Route = '/' | '/measurements'
 const SECTIONS = [
   { id: 'analyse', label: 'Analyse' },
