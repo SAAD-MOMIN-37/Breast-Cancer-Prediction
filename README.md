@@ -4,6 +4,7 @@
 
 <p>
   <a href="https://saad-cancer-prediction.pages.dev"><b>Open the live app</b></a> ·
+  <a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4">Watch the film</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/MODEL.md">Model card</a> ·
   <a href="docs/SAFETY.md">Safety</a> ·
@@ -28,8 +29,24 @@ network runs inside your browser, so the image never leaves your device: there i
 > HistoLens is a portfolio and learning project, not a medical device. It cannot diagnose anyone and it cannot read
 > ordinary photos of the body. If you notice a lump or any change, see a doctor.
 
+## The 23-second film
+
+<p align="center">
+  <a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4">
+    <img src="docs/images/film.gif" alt="HistoLens film, first 11 seconds: a biopsy slide under the eyepiece, the heat map showing where the model looks, five views of the same tissue each voting malignant, and the verdict: malignant, 90% sure, most likely ductal carcinoma" width="100%">
+  </a>
+  <br>
+  <sub><a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4"><b>Play the full film with sound</b></a>
+  (23 s, 1080p, 60 fps) · <a href="docs/media/HistoLens-launch.mp4">download from this repo</a></sub>
+</p>
+
+Every number in the film is real. The heat map, the five region votes and the verdict are what the live model returns
+for that test-patient slide, and "right 95 times in 100" is the benign-or-malignant accuracy on 1,863 images from 17
+patients the model never trained on. The music and sound effects were synthesized for it.
+
 ## Contents
 
+- [The 23-second film](#the-23-second-film)
 - [What you can do](#what-you-can-do)
 - [A tour of the app](#a-tour-of-the-app)
 - [User workflow](#user-workflow)
@@ -334,6 +351,7 @@ HistoLens/
 ├── frontend/                React site (deployed to Cloudflare Pages)
 │   ├── public/model/        model.onnx, guard, report and per-patient results
 │   ├── public/samples/      eight test-patient sample slides
+│   ├── public/film/         the launch film, served by the site
 │   └── src/
 │       ├── components/      Analyser, HeroLens, SlideView, ReportCard, ui/ (shadcn)
 │       ├── lib/slide.ts     preprocessing, guard, inference queue, heat maps
@@ -345,6 +363,8 @@ HistoLens/
 │   └── tests/               pytest suite
 ├── training/                train, export, guard and evaluation scripts
 └── docs/                    architecture, model card, safety, design, API, development
+    ├── images/              README screenshots and the film preview
+    └── media/               the launch film (MP4)
 ```
 
 ## Documentation
@@ -373,6 +393,9 @@ HistoLens/
   [BreakHis](https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-breakhis/), licensed
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sample images in this repo are resized from it.
 - **Measurements:** Wisconsin Diagnostic Breast Cancer dataset, UCI Machine Learning Repository.
+- **Film:** rendered frame by frame in Python from the real model's outputs and a capture of the live site. Slide
+  images from BreakHis (CC BY 4.0, resized); typeface IBM Plex Sans (SIL Open Font License); music and sound effects
+  original.
 - **Built by** [Saad Momin](https://github.com/SAAD-MOMIN-37).
 
 The code has no licence file yet, so all rights are reserved by default. Dataset images keep their CC BY 4.0 licence.
