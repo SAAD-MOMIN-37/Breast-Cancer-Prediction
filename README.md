@@ -139,7 +139,7 @@ the dataset, 17 test patients is a small sample, so treat these figures as a gui
 recipe and limits are in [docs/MODEL.md](docs/MODEL.md).
 
 <p align="center">
-  <img src="docs/images/report.png" alt="Accuracy section: one dot per test patient on a 0 to 100% malignant axis, with the 50% cut-off" width="80%">
+  <img src="docs/images/report.png" alt="Accuracy section in plain numbers: 94 of 100 cancer images flagged, 97 of 100 clear images cleared, 17 of 17 people right, and one dot per test person" width="80%">
 </p>
 
 ## Built to say no

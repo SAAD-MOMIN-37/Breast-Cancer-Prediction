@@ -66,6 +66,30 @@ export default function App() {
     } else scroll()
   }
 
+  type L = { label: string; to?: Route; hash?: string; href?: string }
+  const FOOT_USE: L[] = [
+    { label: 'Analyse a slide', to: '/', hash: 'analyse' },
+    { label: 'Try a sample slide', to: '/', hash: 'samples' },
+    { label: 'Measurements tool', to: '/measurements' },
+  ]
+  const FOOT_LEARN: L[] = [
+    { label: 'How often it is right', to: '/', hash: 'accuracy' },
+    { label: 'How it works', to: '/', hash: 'method' },
+    { label: 'Why it refuses photos', href: `${REPO}/blob/main/docs/SAFETY.md` },
+    { label: 'Model details', href: `${REPO}/blob/main/docs/MODEL.md` },
+  ]
+  const FOOT_PROJECT: L[] = [
+    { label: 'Source code', href: REPO },
+    { label: 'Documentation', href: `${REPO}/tree/main/docs` },
+    { label: 'BreakHis dataset', href: 'https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-breakhis/' },
+    { label: 'Built by Saad Momin', href: 'https://github.com/SAAD-MOMIN-37' },
+  ]
+  const FootLink = ({ label, to, hash, href }: L) => {
+    if (href) return <a href={href} target="_blank" rel="noreferrer">{label}<span className="ext" aria-hidden="true"> ↗</span><span className="sr"> (opens in a new tab)</span></a>
+    const here = to === route && (to === '/measurements' || hash === inView)
+    return <a href={hash ? `${to}#${hash}` : to} onClick={go(to!, hash)} className={here ? 'on' : undefined} aria-current={here ? 'location' : undefined}>{label}</a>
+  }
+
   return (
     <div className="page">
       <a className="skip" href="#main">Skip to content</a>
@@ -97,23 +121,43 @@ export default function App() {
             <Analyser />
             <ReportCard />
             <section className="method" id="method" aria-labelledby="method-h">
-              <h2 id="method-h">How it was built</h2>
-              <p>
-                The model is an EfficientNet-B0 convolutional network, pretrained on everyday photographs and then fine-tuned on
-                the BreakHis dataset: 7,909 H&amp;E stained breast biopsy images at 40×, 100×, 200× and 400× from 82 patients,
-                covering four benign and four malignant tumour types. Training used random crops, flips, rotations and colour
-                jitter so that it copes with different scanners and stains.
-              </p>
-              <p>
-                To score a slide, the page resizes it, takes five overlapping crops and averages the model’s answers. The shading
-                is a class activation map: the network’s own evidence for its top answer, projected back onto the image. The
-                weights run in your browser through WebAssembly, so the image never leaves your device.
+              <h2 id="method-h">How it works</h2>
+              <p className="method-lede">Three steps, all of them inside your browser.</p>
+              <ol className="steps">
+                <li>
+                  <h3>It learned from 7,909 lab images</h3>
+                  <p>
+                    The model is a neural network, a program that learns from examples. It first learned to see shapes in millions of
+                    everyday photos. Then it studied 7,909 microscope images of breast tissue from 82 people, each labelled with one of
+                    eight tumour types: four that are not cancer and four that are. The images were flipped, turned and recoloured while
+                    it learned, so it would not rely on one lab's colours.
+                  </p>
+                </li>
+                <li>
+                  <h3>It reads your image in five pieces</h3>
+                  <p>
+                    Your image is shrunk and five overlapping squares are cut from it: the middle and the four corners. The model reads
+                    each square on its own and the five answers are averaged into one.
+                  </p>
+                </li>
+                <li>
+                  <h3>It shows what it looked at</h3>
+                  <p>
+                    The shading marks the parts of the image that pushed the model towards its answer. Brighter means more influence.
+                    This is the model's own evidence, not a doctor's marking.
+                  </p>
+                </li>
+              </ol>
+              <p className="method-private">
+                <strong>Your image stays on your device.</strong> The model is downloaded once and runs in your browser, so nothing you
+                choose is ever sent anywhere.
               </p>
               <p className="credit">
-                Dataset: Spanhol, F., Oliveira, L. S., Petitjean, C. and Heutte, L., “A Dataset for Breast Cancer Histopathological
-                Image Classification”, IEEE Transactions on Biomedical Engineering, 2016. Licensed under{' '}
-                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Sample
-                images on this page are from that dataset, resized.
+                Images from the BreakHis dataset: Spanhol, F., Oliveira, L. S., Petitjean, C. and Heutte, L., “A Dataset for Breast
+                Cancer Histopathological Image Classification”, IEEE Transactions on Biomedical Engineering, 2016, licensed under{' '}
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. The sample images
+                on this page are resized from it. Technical details are in the{' '}
+                <a href={`${REPO}/tree/main/docs`} target="_blank" rel="noreferrer">project documentation</a>.
               </p>
             </section>
           </>
@@ -123,30 +167,39 @@ export default function App() {
       </main>
 
       <footer className="foot">
-        <div className="foot-brand">
-          <a className="mark" href="/" onClick={go('/')}>
-            <img src="/favicon.svg" alt="" width="26" height="26" />
-            <span>HistoLens</span>
-          </a>
-          <p>Breast biopsy image analysis that runs on your device. A portfolio project for learning, not a medical device.</p>
+        <div className="foot-top">
+          <div className="foot-brand">
+            <a className="mark" href="/" onClick={go('/')}>
+              <img src="/favicon.svg" alt="" width="26" height="26" />
+              <span>HistoLens</span>
+            </a>
+            <p>See where an AI looks when it reads a breast biopsy slide. Free, private, and the code is public.</p>
+          </div>
+          <div className="foot-cta">
+            <a className="foot-btn" href="/#analyse" onClick={go('/', 'analyse')}>Analyse a slide</a>
+            <a className="foot-btn ghost" href="/#samples" onClick={go('/', 'samples')}>Try a sample</a>
+          </div>
         </div>
-        <nav className="foot-col" aria-label="Product">
-          <p>Product</p>
-          <a href="/#analyse" onClick={go('/', 'analyse')}>Analyse a slide</a>
-          <a href="/#accuracy" onClick={go('/', 'accuracy')}>Accuracy on new patients</a>
-          <a href="/#method" onClick={go('/', 'method')}>How it works</a>
-          <a href="/measurements" onClick={go('/measurements')}>Measurements tool</a>
-        </nav>
-        <nav className="foot-col" aria-label="Project">
-          <p>Project</p>
-          <a href={REPO} target="_blank" rel="noreferrer">Source code</a>
-          <a href={`${REPO}/tree/main/docs`} target="_blank" rel="noreferrer">Documentation</a>
-          <a href="https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-breakhis/" target="_blank" rel="noreferrer">BreakHis dataset</a>
-          <a href="https://github.com/SAAD-MOMIN-37" target="_blank" rel="noreferrer">Saad Momin</a>
-        </nav>
+        <div className="foot-cols">
+          <nav className="foot-col" aria-label="Use HistoLens">
+            <p>Use it</p>
+            {FOOT_USE.map(l => <FootLink key={l.label} {...l} />)}
+          </nav>
+          <nav className="foot-col" aria-label="Understand the results">
+            <p>Understand it</p>
+            {FOOT_LEARN.map(l => <FootLink key={l.label} {...l} />)}
+          </nav>
+          <nav className="foot-col" aria-label="The project">
+            <p>Project</p>
+            {FOOT_PROJECT.map(l => <FootLink key={l.label} {...l} />)}
+          </nav>
+        </div>
         <div className="foot-note">
-          <p>It cannot diagnose anyone. If you notice a lump or any change, see a doctor.</p>
-          <a href="#main" onClick={e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: smooth() }) }}>Back to top</a>
+          <p>© {new Date().getFullYear()} Saad Momin. For learning only: it cannot diagnose anyone. If you notice a lump or any change, see a doctor.</p>
+          <button type="button" className="foot-top-btn" onClick={() => window.scrollTo({ top: 0, behavior: smooth() })}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            Back to top
+          </button>
         </div>
       </footer>
     </div>

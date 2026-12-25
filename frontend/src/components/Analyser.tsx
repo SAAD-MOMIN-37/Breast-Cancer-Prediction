@@ -126,7 +126,7 @@ export default function Analyser() {
       </div>
 
       {samples.length > 0 && (
-        <div className="tray">
+        <div className="tray" id="samples">
           <p>No slide to hand? Try one from a patient the model never saw in training.</p>
           <ul>
             {samples.map(s => (

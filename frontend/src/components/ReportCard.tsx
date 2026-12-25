@@ -13,7 +13,6 @@ interface Test {
 }
 interface Report { split_counts: Record<string, { images: number; patients: number }>; test: Test }
 
-const p = (v: number) => `${(v * 100).toFixed(1)}%`
 
 interface Patient { id: string; type: number; images: number; prob_malignant: number; predicted_type: number; binary_correct: boolean }
 
@@ -40,23 +39,37 @@ function PatientStrip({ patients }: { patients: Patient[] }) {
           <Tooltip key={pt.id}>
             <TooltipTrigger asChild>
               <circle cx={cx} cy={cy} r={R} className={pt.type >= 4 ? 'm' : 'b'} tabIndex={0}
-                aria-label={`${TYPES[pt.type].name}, ${pt.images} images, read ${Math.round(pt.prob_malignant * 100)}% malignant`} />
+                aria-label={`${TYPES[pt.type].name}, ${pt.images} images, model said ${Math.round(pt.prob_malignant * 100)}% likely cancer`} />
             </TooltipTrigger>
             <TooltipContent side="top" className="hl-tip">
               <strong>{TYPES[pt.type].name}</strong>
-              <span>{pt.images} images, read {Math.round(pt.prob_malignant * 100)}% malignant on average</span>
-              <span>{pt.predicted_type === pt.type ? 'Type named correctly' : `Type read as ${TYPES[pt.predicted_type].name.toLowerCase()}`}</span>
+              <span>{TYPES[pt.type].malignant ? 'Cancer' : 'Not cancer'}, {pt.images} images</span>
+              <span>Model said {Math.round(pt.prob_malignant * 100)}% likely cancer: {pt.binary_correct ? 'right' : 'wrong'}</span>
+              <span>{pt.predicted_type === pt.type ? 'Named the exact type correctly' : `Thought it was ${TYPES[pt.predicted_type].name.toLowerCase()}`}</span>
             </TooltipContent>
           </Tooltip>
         ))}
-        <text x={x(0)} y={BASE + 36} className="lab">0% malignant</text>
-        <text x={x(0.5)} y={BASE + 36} className="lab mid">50%</text>
-        <text x={x(1)} y={BASE + 36} className="lab end">100%</text>
+        <text x={x(0)} y={BASE + 36} className="lab">Judged not cancer</text>
+        <text x={x(0.5)} y={BASE + 36} className="lab mid">Cut-off</text>
+        <text x={x(1)} y={BASE + 36} className="lab end">Judged cancer</text>
       </svg>
       <figcaption>
-        <span className="key b" /> truly benign <span className="key m" /> truly malignant. Each dot is one patient; the line is the cut-off.
+        <span><span className="key b" /> Really had no cancer</span>
+        <span><span className="key m" /> Really had cancer</span>
+        <span>Point at a dot for details.</span>
       </figcaption>
     </figure>
+  )
+}
+
+/** 100 dots, `hit` of them filled: the plainest way to show a rate. */
+function OutOf100({ hit, tone, label }: { hit: number; tone: 'b' | 'm'; label: string }) {
+  return (
+    <svg className={`grid100 ${tone}`} viewBox="0 0 100 100" role="img" aria-label={label}>
+      {Array.from({ length: 100 }, (_, i) => (
+        <circle key={i} cx={5 + (i % 10) * 10} cy={5 + Math.floor(i / 10) * 10} r={3.6} className={i < hit ? 'on' : undefined} />
+      ))}
+    </svg>
   )
 }
 
@@ -73,31 +86,49 @@ export default function ReportCard() {
 
   return (
     <section className="report" id="accuracy" aria-labelledby="rep-h">
-      <h2 id="rep-h">How often it is right</h2>
+      <h2 id="rep-h">How often it gets it right</h2>
       <p className="rep-lede">
-        Measured on {t.patients} patients ({t.images.toLocaleString()} images) whose slides were kept out of training entirely.
-        Splitting by patient matters: images from one person look alike, and mixing them across training and testing
-        inflates scores.
+        We tested it on {t.patients} people it had never seen. Their {t.images.toLocaleString()} slide images were hidden from it while
+        it learned, like an exam with questions a student has never practised. Testing on people it had already seen would make it
+        look better than it really is.
       </p>
+
+      <div className="plain">
+        <div className="plain-item">
+          <OutOf100 hit={Math.round(t.sensitivity * 100)} tone="m" label={`${Math.round(t.sensitivity * 100)} of 100 cancer images flagged`} />
+          <p><strong>{Math.round(t.sensitivity * 100)} of every 100</strong> cancer images were correctly flagged as cancer.</p>
+        </div>
+        <div className="plain-item">
+          <OutOf100 hit={Math.round(t.specificity * 100)} tone="b" label={`${Math.round(t.specificity * 100)} of 100 non-cancer images cleared`} />
+          <p><strong>{Math.round(t.specificity * 100)} of every 100</strong> images without cancer were correctly cleared.</p>
+        </div>
+        <div className="plain-item">
+          <p className="plain-big">{Math.round(t.patient_binary_accuracy * t.patients)} of {t.patients}</p>
+          <p>people got the <strong>right overall answer</strong> when all of their images were looked at together.</p>
+          <p className="plain-note">Naming the exact tumour type is much harder: right about {Math.round(t.type_accuracy * 100)} times in 100.</p>
+        </div>
+      </div>
 
       <Tabs defaultValue="patients" className="hl-tabs rep-tabs">
         <TabsList variant="line" className="hl-tabs-list">
-          <TabsTrigger value="patients">Each patient</TabsTrigger>
-          <TabsTrigger value="mistakes">Where the mistakes go</TabsTrigger>
-          <TabsTrigger value="zoom">By magnification</TabsTrigger>
+          <TabsTrigger value="patients">Every test person</TabsTrigger>
+          <TabsTrigger value="mistakes">What it mixes up</TabsTrigger>
+          <TabsTrigger value="zoom">At each zoom level</TabsTrigger>
         </TabsList>
         <TabsContent value="patients">
-      {patients.length > 0 && <PatientStrip patients={patients} />}
-
-      <p className="rep-images">
-        Image by image, it is right about benign or malignant {p(t.binary_accuracy)} of the time: it catches {p(t.sensitivity)} of
-        malignant images and clears {p(t.specificity)} of benign ones. Naming the exact tumour type is harder, at {p(t.type_accuracy)}.
-      </p>
-
+          <p className="rep-images">
+            Each dot is one person, placed by how likely the model thought their tissue was cancer. A dot on the correct side of the
+            cut-off means the right answer for that person.
+          </p>
+          {patients.length > 0 && <PatientStrip patients={patients} />}
         </TabsContent>
         <TabsContent value="mistakes">
         <figure className="confusion">
-          <figcaption>Where the tumour-type mistakes go. Each row is the true type; shading shows the share of its images given each answer.</figcaption>
+          <figcaption>
+            Each row is the real tumour type. The numbers show what share of its images (out of 100) the model gave each name. A dark
+            diagonal means it named the type correctly; numbers elsewhere are the types it confuses. The first four types are not cancer,
+            the last four are cancer.
+          </figcaption>
           <table>
             <thead>
               <tr><th scope="col"><span className="sr">True type</span></th>{short.map((s, k) => <th key={k} scope="col" title={TYPES[k].name}>{s}</th>)}</tr>
@@ -127,22 +158,22 @@ export default function ReportCard() {
         </TabsContent>
         <TabsContent value="zoom">
         <div className="rep-side">
+          <p className="rep-images">
+            Lab images are taken at four zoom levels, from 40 times to 400 times. It does about as well at the first three and a little
+            worse at the closest zoom, where each image shows less of the tissue.
+          </p>
           <table className="mag">
-            <thead><tr><th scope="col">Zoom</th><th scope="col">Benign or malignant</th><th scope="col">Exact type</th></tr></thead>
+            <thead><tr><th scope="col">Zoom</th><th scope="col">Cancer or not, right</th><th scope="col">Exact type, right</th></tr></thead>
             <tbody>
               {Object.entries(t.by_magnification).map(([m, v]) => (
-                <tr key={m}><th scope="row">{m}×</th><td>{p(v.binary_accuracy)}</td><td>{p(v.type_accuracy)}</td></tr>
+                <tr key={m}><th scope="row">{m}×</th><td>{Math.round(v.binary_accuracy * 100)} in 100</td><td>{Math.round(v.type_accuracy * 100)} in 100</td></tr>
               ))}
             </tbody>
           </table>
-          <h3>Per patient</h3>
-          <p>
-            Averaging every image from the same patient, it calls {p(t.patient_binary_accuracy)} of patients correctly as benign or
-            malignant and names the exact type for {p(t.patient_type_accuracy)}.
-          </p>
           <p className="fine">
-            {t.patients} test patients is a small sample, so expect real-world results to vary. This is a portfolio project,
-            not a validated medical device.
+            {t.patients} people is a small test, so real-world results could be different. For the exact figures, see the{' '}
+            <a href="https://github.com/SAAD-MOMIN-37/Breast-Cancer-Prediction/blob/main/docs/MODEL.md" target="_blank" rel="noreferrer">model details</a>.
+            HistoLens is a learning project, not a medical device.
           </p>
         </div>
         </TabsContent>
