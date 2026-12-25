@@ -471,3 +471,46 @@ table td, .conf td { font-feature-settings: "tnum" 1, "zero" 1; }
   .foot-cols { grid-template-columns: 1fr 1fr; }
   .foot-cols .foot-col:last-child { grid-column: 1 / -1; }
 }
+
+/* Section system: same rhythm, heading scale and lede width for every section below the hero. */
+.analyser { padding-bottom: 72px; }
+.report, .method { border-top: 1.5px solid var(--rule); padding: 72px 0; max-width: none; }
+.report h2, .method h2 { font-size: clamp(28px, 3.2vw, 36px); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 12px; }
+.rep-lede, .method-lede { font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 62ch; margin: 0 0 40px !important; }
+
+/* Accuracy: three aligned blocks split by rules, tab content in one quiet panel. */
+.plain { gap: 0; margin: 0 0 48px; }
+.plain-item { display: grid; grid-template-rows: 132px auto auto; align-content: start; padding: 0 32px; border-left: 1.5px solid var(--rule); }
+.plain-item:first-child { padding-left: 0; border-left: 0; }
+.plain-item .grid100 { margin: 0; align-self: end; }
+.plain-item p:not(.plain-big):not(.plain-note) { margin-top: 18px; }
+.plain-big { align-self: end; margin: 0 !important; font-size: 72px !important; }
+.rep-tabs [data-slot=tabs-content] { margin-top: 18px; padding: 26px 28px 24px; background: var(--glass); border: 1.5px solid var(--rule); border-radius: 16px; }
+.rep-tabs .rep-images { margin: 0 0 4px; }
+.strip { margin: 22px 0 0; }
+.strip svg { max-width: none; }
+.strip figcaption { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.rep-tabs .rep-side { max-width: 720px; }
+.rep-side .fine { margin: 18px 0 0; }
+
+/* How it works: equal columns, notes aligned to the same grid. */
+.steps { margin-bottom: 40px; column-gap: 40px; }
+.steps li { padding-top: 56px; }
+.steps p { max-width: 38ch; }
+.method-foot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.method-private { max-width: none; margin: 0 !important; }
+.method .credit { margin: 0 !important; max-width: none; line-height: 1.55; }
+.foot { margin-top: 0; }
+
+@media (max-width: 820px) {
+  .report, .method { padding: 52px 0; }
+  .analyser { padding-bottom: 52px; }
+  .plain { row-gap: 32px; }
+  .plain-item { grid-template-rows: 112px auto auto; padding: 0 0 0 22px; }
+  .plain-item:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .plain-item:last-child { grid-template-rows: auto auto auto; border-top: 1.5px solid var(--rule); padding-top: 26px; }
+  .plain-big { font-size: 60px !important; }
+  .rep-tabs [data-slot=tabs-content] { padding: 18px 16px; }
+  .method-foot { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 820px) { .steps li { padding: 4px 0 0 56px; min-height: 40px; } .steps p { max-width: none; } }

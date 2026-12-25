@@ -127,10 +127,8 @@ export default function App() {
                 <li>
                   <h3>It learned from 7,909 lab images</h3>
                   <p>
-                    The model is a neural network, a program that learns from examples. It first learned to see shapes in millions of
-                    everyday photos. Then it studied 7,909 microscope images of breast tissue from 82 people, each labelled with one of
-                    eight tumour types: four that are not cancer and four that are. The images were flipped, turned and recoloured while
-                    it learned, so it would not rely on one lab's colours.
+                    The model is a neural network: a program that learns from examples. It studied microscope images of breast tissue
+                    from 82 people, each labelled with one of eight tumour types, four that are not cancer and four that are.
                   </p>
                 </li>
                 <li>
@@ -148,6 +146,7 @@ export default function App() {
                   </p>
                 </li>
               </ol>
+              <div className="method-foot">
               <p className="method-private">
                 <strong>Your image stays on your device.</strong> The model is downloaded once and runs in your browser, so nothing you
                 choose is ever sent anywhere.
@@ -159,6 +158,7 @@ export default function App() {
                 on this page are resized from it. Technical details are in the{' '}
                 <a href={`${REPO}/tree/main/docs`} target="_blank" rel="noreferrer">project documentation</a>.
               </p>
+              </div>
             </section>
           </>
         ) : (

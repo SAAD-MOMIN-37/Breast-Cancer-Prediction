@@ -18,7 +18,7 @@ interface Patient { id: string; type: number; images: number; prob_malignant: nu
 
 /** One dot per held-out patient, placed by how malignant the model found their slides on average. */
 function PatientStrip({ patients }: { patients: Patient[] }) {
-  const W = 680, PAD = 24, R = 9, BASE = 70
+  const W = 1000, PAD = 28, R = 10, BASE = 74
   const x = (v: number) => PAD + v * (W - 2 * PAD)
   // Stack dots upward where they would overlap, nearest the axis first.
   const placed: { pt: Patient; cx: number; cy: number }[] = []
