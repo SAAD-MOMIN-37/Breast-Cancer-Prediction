@@ -17,6 +17,7 @@
   <img alt="Runs in the browser" src="https://img.shields.io/badge/inference-in%20your%20browser-4F3D91?style=flat-square">
   <img alt="Model size" src="https://img.shields.io/badge/model-8%20MB-5E5675?style=flat-square">
   <img alt="Hosted on Cloudflare Pages" src="https://img.shields.io/badge/hosted%20on-Cloudflare%20Pages-5E5675?style=flat-square&logo=cloudflare&logoColor=white">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-5E5675?style=flat-square"></a>
 </p>
 
 </div>
@@ -384,7 +385,6 @@ HistoLens/
 - More patients: 82 is small. Adding an external dataset would test whether it holds up on slides from other labs.
 - Stain normalisation, so slides stained a little differently are read the same way.
 - Whole-slide support: tile a large scanned slide and map the verdict across it.
-- A licence file, once the code licence is chosen.
 
 ## Credits and licence
 
@@ -398,7 +398,8 @@ HistoLens/
   original.
 - **Built by** [Saad Momin](https://github.com/SAAD-MOMIN-37).
 
-The code has no licence file yet, so all rights are reserved by default. Dataset images keep their CC BY 4.0 licence.
+The code is released under the [MIT licence](LICENSE). The slide images are not covered by it: they keep their
+CC BY 4.0 licence and need the BreakHis credit above wherever they are reused.
 
 ## Author
 
