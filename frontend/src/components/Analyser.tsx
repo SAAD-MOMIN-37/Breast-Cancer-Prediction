@@ -25,6 +25,9 @@ export default function Analyser() {
   const [progress, setProgress] = useState<LoadProgress | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
+  // Bring the question or result into view: they sit below the sample tray, out of sight on most screens.
+  const reveal = useCallback((block: ScrollLogicalPosition) => requestAnimationFrame(() =>
+    resultRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block })), [])
 
   useEffect(() => {
     fetch('/samples/samples.json').then(r => r.json()).then(setSamples).catch(() => setSamples([]))
@@ -41,6 +44,7 @@ export default function Analyser() {
     }
     const url = typeof src === 'string' ? src : URL.createObjectURL(src)
     setState({ kind: 'working', src: url, name })
+    reveal('start')
     try {
       const img = await loadImage(url)
       const result = await analyse(img, stats ?? { names: [], mean: [0, 0, 0, 0, 0, 0], std: [1, 1, 1, 1, 1, 1], threshold: Infinity })
@@ -49,14 +53,15 @@ export default function Analyser() {
     } catch (e) {
       setState({ kind: 'error', message: e instanceof Error && e.message.startsWith('This file') ? e.message : 'The model could not be loaded. Check your connection and try again.' })
     }
-  }, [stats])
+  }, [stats, reveal])
 
   // Uploads first say what kind of picture they are, so a photo of the body never reaches the model.
   const ask = useCallback((f: Blob, name: string) => {
     if (!f.type.startsWith('image/')) { setState({ kind: 'error', message: 'That file is not an image. Use a PNG, JPEG or WebP picture of a slide.' }); return }
     setState({ kind: 'ask', file: f, src: URL.createObjectURL(f), name })
-    requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: true }))
-  }, [])
+    reveal('center')
+    requestAnimationFrame(() => resultRef.current?.querySelector<HTMLButtonElement>('.ask-yes')?.focus({ preventScroll: true }))
+  }, [reveal])
 
   const pick = (files: FileList | null) => { const f = files?.[0]; if (f) ask(f, f.name) }
 
@@ -90,7 +95,6 @@ export default function Analyser() {
       {featured && (
         <HeroLens sample={featured} stats={stats} onOpen={() => {
           run(`/samples/${featured.file}`, `${TYPES[featured.type].name}, ${featured.mag}×`)
-          resultRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
         }} />
       )}
 

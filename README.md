@@ -28,25 +28,24 @@ network runs inside your browser, so the image never leaves your device: there i
 > HistoLens is a portfolio and learning project, not a medical device. It cannot diagnose anyone and it cannot read
 > ordinary photos of the body. If you notice a lump or any change, see a doctor.
 
-<br>
-
-<p align="center">
-  <img src="docs/images/hero.png" alt="HistoLens home page with the eyepiece showing a ductal carcinoma sample and its heat map" width="100%">
-</p>
-
 ## Contents
 
 - [What you can do](#what-you-can-do)
+- [A tour of the app](#a-tour-of-the-app)
+- [User workflow](#user-workflow)
 - [How it works](#how-it-works)
 - [Accuracy on patients it never saw](#accuracy-on-patients-it-never-saw)
 - [Built to say no](#built-to-say-no)
 - [Privacy and security](#privacy-and-security)
 - [Architecture](#architecture)
+- [Engineering highlights](#engineering-highlights)
 - [Tech stack](#tech-stack)
 - [Run it locally](#run-it-locally)
 - [Project structure](#project-structure)
 - [Documentation](#documentation)
+- [What is next](#what-is-next)
 - [Credits and licence](#credits-and-licence)
+- [Author](#author)
 
 ## What you can do
 
@@ -89,9 +88,96 @@ There is also a second tool at [`/measurements`](https://saad-cancer-prediction.
 30 nucleus measurements from a fine-needle aspirate report and a logistic regression, SVM and XGBoost ensemble
 classifies them, also entirely in the browser.
 
+## A tour of the app
+
+### 1. Pick a slide, or try a sample
+
 <p align="center">
-  <img src="docs/images/result.png" alt="A full reading: the slide with its heat map and an outlined region, the malignant verdict at 90%, and the five region votes" width="100%">
+  <img src="docs/images/hero.png" alt="Home page: the headline, the eyepiece showing a ductal carcinoma sample with its heat map, the drop zone and eight sample slides" width="100%">
 </p>
+
+Drop, paste or choose an image, or click one of eight samples from patients the model never trained on. The eyepiece
+on the right is a live reading: click **See the full reading** to open it.
+
+### 2. Say what the picture is
+
+<p align="center">
+  <img src="docs/images/ask.png" alt="The question shown after an upload: What is this picture? with two answers, a microscope image of biopsy tissue or a photo of the body or skin" width="100%">
+</p>
+
+Every upload starts with one question, so a photo of the body never reaches the model. The page scrolls to the question
+and puts the focus on it.
+
+### 3. Read the result and the evidence
+
+<p align="center">
+  <img src="docs/images/result.png" alt="A full reading: the slide with its heat map, the malignant verdict at 90% with ductal carcinoma most likely, and the five region votes" width="100%">
+</p>
+
+The verdict, how sure the model is and the most likely tumour type, next to the slide with the heat map. Turn the heat
+map on or off and set its strength. **Regions** shows the five squares the model read and how each one voted; point at
+one to outline it on the slide. **Tumour types** lists all eight, and **This reading** explains the numbers.
+
+### 4. Anything that is not a slide gets no answer
+
+<p align="center">
+  <img src="docs/images/refuse.png" alt="Refusal message: This is not a microscope slide, so there is no result, followed by advice to see a doctor about any change" width="55%">
+</p>
+
+Here a screenshot of a website was uploaded and labelled as a microscope image. The colour check and the feature
+detector caught it, and the page gives advice instead of a verdict.
+
+### 5. See how often it is right
+
+<p align="center">
+  <img src="docs/images/report.png" alt="Accuracy in plain numbers: 94 of every 100 cancer images flagged, 97 of every 100 clear images cleared, 17 of 17 people right" width="100%">
+</p>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/patients.png" alt="Every test person as a dot along a 0 to 100% line, all 17 on the correct side of the cut-off"><br><b>Every test person</b>: one dot per patient, placed by how likely the model thought their tissue was cancer.</td>
+<td width="50%" valign="top"><img src="docs/images/mixups.png" alt="Grid of real tumour type against predicted type, out of 100 images each"><br><b>What it mixes up</b>: which tumour types it confuses, out of every 100 images.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/zoom.png" alt="Table of results at 40, 100, 200 and 400 times zoom"><br><b>At each zoom level</b>: it does about as well at 40× to 200× and a little worse at 400×.</td>
+<td valign="top"><img src="docs/images/method.png" alt="How it works: three steps, learned from 7,909 lab images, reads your image in five pieces, shows what it looked at"><br><b>How it works</b>: the method in three plain steps.</td>
+</tr>
+</table>
+
+### 6. The measurements tool
+
+<p align="center">
+  <img src="docs/images/measurements.png" alt="Measurements page: a field of 48 real biopsies drawn as nuclei, coloured benign or malignant, and the start of the classifier" width="100%">
+</p>
+
+For fine-needle aspirate reports that list 30 nucleus measurements instead of an image. Pick one of 48 real biopsies or
+type your own values, and three models vote, all in the browser.
+
+### 7. On a phone
+
+<p align="center">
+  <img src="docs/images/mobile.png" alt="HistoLens on a 390 px wide phone screen" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/images/footer.png" alt="The site footer with links to use it, understand it and the project" width="60%">
+</p>
+
+## User workflow
+
+```mermaid
+flowchart TD
+    A[Open HistoLens] --> B{Have a slide image?}
+    B -- no --> S[Click a sample slide]
+    B -- yes --> U[Drop, paste or choose it]
+    U --> Q{What is this picture?}
+    Q -- photo of the body --> D[No result.<br>Advice to see a doctor]
+    Q -- microscope image --> G{Colour check and<br>feature detector}
+    G -- not a slide --> D
+    G -- slide --> M[Model reads 5 crops<br>in the browser]
+    S --> M
+    M --> R[Verdict, confidence,<br>tumour type]
+    M --> H[Heat map and<br>region votes]
+    R --> T[Check the track record<br>in the accuracy section]
+```
 
 ## How it works
 
@@ -138,9 +224,6 @@ Naming the exact type is much harder than the benign/malignant call, and the rep
 the dataset, 17 test patients is a small sample, so treat these figures as a guide. The full model card, training
 recipe and limits are in [docs/MODEL.md](docs/MODEL.md).
 
-<p align="center">
-  <img src="docs/images/report.png" alt="Accuracy section in plain numbers: 94 of 100 cancer images flagged, 97 of 100 clear images cleared, 17 of 17 people right, and one dot per test person" width="80%">
-</p>
 
 ## Built to say no
 
@@ -193,6 +276,22 @@ flowchart TB
 The production site is fully static. The FastAPI backend serves the same models for scripts and integrations and can
 also serve the built site, so one process runs everything locally. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for the data flow, the design decisions and their trade-offs.
+
+## Engineering highlights
+
+- **Patient-wise split.** Train, validation and test sets never share a patient. Splitting by image instead lets near
+  copies of the same tissue leak into the test set and inflates scores; this way the numbers reflect a new patient.
+- **Five-crop reading.** Centre and four corners at 224 px from a 280 px resize, averaged. It is more stable than one
+  crop and gives the region votes for free.
+- **Explanations without a second model.** The heat map is built from the network's own class activation maps for the
+  top type, stitched back from the five crops.
+- **Fail closed.** If the slide detector cannot load, every image is refused rather than guessed.
+- **Everything in the browser.** An 8 MB fp16 ONNX model on onnxruntime-web (threaded WebAssembly under COOP/COEP),
+  queued so a second image waits for the first. The measurements ensemble is reimplemented in TypeScript and matches
+  the Python models to seven decimal places.
+- **One source of numbers.** The accuracy section reads `report.json` and `patients.json` written by the evaluation
+  script, so the page cannot drift from the model card.
+- **Secret scanning.** gitleaks runs before every commit and push and on every GitHub push, with a rule for short keys.
 
 ## Tech stack
 
@@ -260,6 +359,13 @@ HistoLens/
 | [Development](docs/DEVELOPMENT.md) | Local setup, retraining, exporting, testing, deploying |
 | [Security](SECURITY.md) | Threat model and how to report an issue |
 
+## What is next
+
+- More patients: 82 is small. Adding an external dataset would test whether it holds up on slides from other labs.
+- Stain normalisation, so slides stained a little differently are read the same way.
+- Whole-slide support: tile a large scanned slide and map the verdict across it.
+- A licence file, once the code licence is chosen.
+
 ## Credits and licence
 
 - **Slide images:** Spanhol, F., Oliveira, L. S., Petitjean, C. and Heutte, L., "A Dataset for Breast Cancer
@@ -270,3 +376,7 @@ HistoLens/
 - **Built by** [Saad Momin](https://github.com/SAAD-MOMIN-37).
 
 The code has no licence file yet, so all rights are reserved by default. Dataset images keep their CC BY 4.0 licence.
+
+## Author
+
+**Saad Momin**, B.E. Computer Science (AI and ML). [GitHub](https://github.com/SAAD-MOMIN-37)
