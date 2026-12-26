@@ -22,6 +22,7 @@ SIZE, SCALE = 224, 1.25
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 MAX_PIXELS = 40_000_000  # refuse decompression bombs
+FORMATS = ("PNG", "JPEG", "WEBP", "TIFF")  # the only decoders an upload may reach
 
 
 class BadImage(ValueError):
@@ -56,9 +57,9 @@ class SlideModel:
     def read(data: bytes) -> Image.Image:
         Image.MAX_IMAGE_PIXELS = MAX_PIXELS
         try:
-            img = Image.open(io.BytesIO(data))
+            img = Image.open(io.BytesIO(data), formats=FORMATS)
             img.load()
-        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
             raise BadImage("The file could not be read as an image. Send a PNG, JPEG, WebP or TIFF picture of a slide.") from exc
         return img.convert("RGB")
 

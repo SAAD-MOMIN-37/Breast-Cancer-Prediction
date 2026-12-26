@@ -41,3 +41,15 @@ def test_no_verdict_for_photos(client):
 def test_rejects_non_images(client):
     r = post(client, b"not an image at all", "notes.txt")
     assert r.status_code == 422 and "could not be read" in r.json()["detail"]
+
+
+def test_damaged_and_unsupported_images_are_refused_cleanly(client):
+    """A broken file or a format we do not list is a 422, never a server error."""
+    for fmt in ("PPM", "GIF", "BMP"):
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), (200, 120, 180)).save(buf, format=fmt)
+        assert post(client, buf.getvalue(), "x.png").status_code == 422, fmt
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (200, 120, 180)).save(buf, format="PNG")
+    assert post(client, b"P6 64 x4 255\n" + b"0" * 99, "x.ppm").status_code == 422
+    assert post(client, buf.getvalue()[:60], "cut.png").status_code == 422
